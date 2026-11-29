@@ -12,7 +12,7 @@
 ## مخزن‌ها (GitHub: `amoozalteam-cloud`)
 | مخزن | چیست | پوشه روی سرور | اجرا |
 |---|---|---|---|
-| `amoozal-site` | سایت اصلی amoozal.com — Nuxt 2 + Vuetify | `/srv/www/com.amoozal` | پورت 5001 (nginx proxy) |
+| `amoozal-site` | سایت اصلی amoozal.com — Nuxt 2 + Vuetify | `/srv/www/com.amoozal-gh` (از ۲۰۲۶-۱۱-۲۹؛ قبلی: `com.amoozal`) | pm2 `com.amoozal-gh`، پورت 5001 |
 | `amoozal-api` | API — `go-server` (Go، پورت 3001، live) + `web-server` (Laravel) + `blog-server` | `/srv/www/com.amoozal.api` | api.amoozal.ir |
 | `amoozal-admin` | پنل ادمین — Nuxt، فایل‌های build در `dist` سرو می‌شود | `/srv/www/com.amoozal.admin` | admin.amoozal.ir |
 
@@ -25,6 +25,18 @@
 - محیط‌های تست موجود: `staging.amoozal.com` (پورت 5002، پوشه `com.amoozal-staging`)، `staging-api.amoozal.com`، `staging-admin.amoozal.com`، و نسخه‌های beta (`p.amoozal.com`، `api-beta`، `admin-beta`).
 - دیسک ~۸۵٪ پر (۲۰۲۶-۱۱-۲۹). پوشه‌های بکاپ قدیمی زیاد: `backup/`، `amoozal-release/`، `staging-safety-*`، `mag/` (۱۶ گیگ) و غیره.
 - کپی آماده‌ی انتقال: `/root/amoozal-export/` (قابل پاک شدن).
+
+## روش انتشار سایت (amoozal-site) — از ۲۰۲۶-۱۱-۲۹
+- سرور با کلید فقط‌خواندنی (`/root/.ssh/amoozal_site_deploy`، host alias `github-amoozal-site`) از GitHub می‌خواند.
+- **staging:** پوشه `/srv/www/com.amoozal-staging-gh`، pm2 `com.amoozal-staging-gh`، پورت 5002، شاخه‌ی کاری (مثلاً `black-friday-cards`).
+  به‌روزرسانی: `git pull` ← `NODE_OPTIONS=--openssl-legacy-provider npx nuxt build` ← `pm2 restart com.amoozal-staging-gh`.
+- **production:** پوشه `/srv/www/com.amoozal-gh`، pm2 `com.amoozal-gh`، پورت 5001، شاخه `main`. env در pm2: `PORT=5001 HOST=127.0.0.1 NODE_ENV=production`.
+- روند: تغییر روی شاخه ← staging ← تأیید صاحب پروژه ← merge به `main` ← build/کپی در پوشه‌ی production ← `pm2 restart com.amoozal-gh`.
+- **برگشت به نسخه‌ی قدیمی (قبل از GitHub):** `pm2 stop com.amoozal-gh && pm2 start com.amoozal && pm2 save` (pm2 `com.amoozal` = پوشه‌ی قدیمی، متوقف).
+- staging قدیمی: pm2 `com.amoozal-staging` (متوقف)، پوشه `/srv/www/com.amoozal-staging`.
+- اسکریپت‌های `package.json` از `set NODE_OPTIONS=...` (سینتکس ویندوز) استفاده می‌کنند و روی لینوکس اثر ندارد؛ build را با `NODE_OPTIONS=--openssl-legacy-provider npx nuxt build` اجرا کن.
+- همه‌ی صفحات از API اصلی (`https://api.amoozal.ir`، در `plugins/dynamic-domain.js`) می‌خوانند؛ staging هم به دیتای واقعی وصل است.
+- سرور اتصال‌های خارج از ایران را قطع می‌کند؛ Claude نمی‌تواند سایت را مستقیم باز کند → صاحب پروژه عکس می‌فرستد.
 
 ## کارهای انجام‌شده (۲۰۲۶-۱۱-۲۹)
 - انتقال کد سه بخش به GitHub.
@@ -41,7 +53,9 @@
 5. بررسی کاربران و کلیدهای SSH روی سرور.
 6. مرتب‌سازی دیسک و بکاپ‌های قدیمی.
 7. فایل `com.amoozal.backup` در `sites-enabled` با سایت اصلی تداخل `server_name` دارد.
+8. پوشه‌های بکاپ build قدیمی (`.nuxt.backup-*`، `.nuxt.before-*`، `.nuxt.after-*`) و `nohup.out` اشتباهی در مخزن `amoozal-site` ثبت شده‌اند → حذف و اضافه به `.gitignore`.
 
 ## کارهای جاری
-- [ ] آماده‌سازی staging با کد GitHub و ساخت روش deploy ساده (staging ← تأیید ← production).
-- [ ] اصلاح ظاهر کارت‌های کمپین جمعه سیاه (موبایل و دسکتاپ) — اول روی staging.
+- [x] staging با کد GitHub و روش deploy (staging ← تأیید ← production) — ۲۰۲۶-۱۱-۲۹.
+- [x] کارت‌های جمعه سیاه (بج قرمز تخفیف + ردیف قیمت با «… تومان کمتر») — روی سایت اصلی منتشر شد ۲۰۲۶-۱۱-۲۹.
+- [ ] همین روش deploy برای `amoozal-api` و `amoozal-admin` (هنوز از پوشه‌های قدیمی و git قدیمی اجرا می‌شوند).
