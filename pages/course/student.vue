@@ -1,0 +1,395 @@
+<template>
+  <div>
+    <v-card class="pa-2 pa-md-4 rounded-xl mh-screen" flat>
+      <div class="d-flex flex-column">
+        <h4 v-if="currentCourse" class="mb-3 px-4">{{ currentCourse.header_title }}</h4>
+        <div class="d-flex justify-space-between mb-4">
+          <div class="d-flex align-center">
+            <h2 class="px-4">دانشجو‌یان دوره</h2>
+            <v-btn :disabled="!$route.query.course_id" color="primary" depressed rounded @click="handleAdd">
+              <v-icon small>mdi-plus</v-icon>
+              <span class="mr-2">دسترسی به دانشجو</span>
+            </v-btn>
+          </div>
+          <v-spacer />
+          <v-form class="filters d-flex align-center justify-end" @submit.prevent="resetAndFetch">
+            <strong v-if="!hasCourse" class="ml-2 grey--text">
+              لطفا یک دوره را انتخاب کنید
+              <v-icon class="mr-1">mdi-arrow-left</v-icon>
+            </strong>
+            <v-autocomplete
+              v-model="currentCourse"
+              :items="courses"
+              :loading="flag.courseLoading"
+              :search-input.sync="searchCourse"
+              class="ml-2"
+              dense
+              flat
+              hide-details="auto"
+              item-text="header_title"
+              item-value="id"
+              label="جستجو و انتخاب دوره"
+              return-object
+              solo-inverted
+              @keyup.enter="getCourses()"
+            />
+            <v-select
+              v-model="filter.is_published"
+              :items="$store.getters.statuses"
+              :readonly="flag.loading"
+              class="ml-2"
+              dense
+              flat
+              hide-details="auto"
+              label="وضعیت"
+              solo-inverted
+              style="max-width: 140px"
+              @change="resetAndFetch"
+              @click:clear="resetAndFetch"
+            />
+            <v-text-field
+              v-model="filter.mobile_number"
+              class="ml-2 latin-input"
+              clearable
+              dense
+              flat
+              hide-details
+              label="موبایل"
+              solo-inverted
+              style="max-width: 200px"
+              @click:clear="resetAndFetch"
+            />
+            <v-btn :disabled="flag.loading" color="secondary" depressed fab small type="submit">
+              <v-icon :class="{ spinner: flag.loading }">mdi-cached</v-icon>
+            </v-btn>
+          </v-form>
+        </div>
+        <template v-if="hasCourse">
+          <v-data-table
+            :expanded.sync="dataTable.expanded"
+            :headers="dataTable.headers"
+            :items="dataTable.items"
+            :loading="flag.loading"
+            class="w-full"
+            disable-filtering
+            disable-pagination
+            hide-default-footer
+            show-expand
+            single-expand
+            @click:row="handleExpand"
+          >
+            <template #expanded-item="{ item, headers }">
+              <td :colspan="headers.length">
+                <v-container>
+                  <v-row>
+                    <v-col cols="12" md="4">
+                      <v-card class="pa-6">
+                        <div class="d-flex align-center justify-space-between mb-2">
+                          <span>کد ملی: </span>
+                          <span>{{ item.national_code || '-' }}</span>
+                        </div>
+                        <div class="d-flex align-center justify-space-between mb-2">
+                          <span>شماره پاسپورت: </span>
+                          <span dir="ltr">{{ item.passport_number || '-' }}</span>
+                        </div>
+                        <div class="d-flex align-center justify-space-between">
+                          <span>امکان مدرک: </span>
+                          <span dir="ltr">{{ item.can_have_certificate ? 'دارد' : 'ندارد' }}</span>
+                        </div>
+                      </v-card>
+                    </v-col>
+                    <v-col cols="12" md="4">
+                      <div class="d-flex flex-column align-start">
+                        <v-btn :disabled="!item.certificate_file" color="primary" depressed rounded>
+                          <v-icon class="ml-2">mdi-cloud-download</v-icon>
+                          <span>دانلود مدرک</span>
+                        </v-btn>
+                      </div>
+                    </v-col>
+                  </v-row>
+                </v-container>
+              </td>
+            </template>
+            <template #item.status="{ item }">
+              <span>{{ item.status === 'deactivate' ? 'غیرفعال' : 'فعال' }}</span>
+            </template>
+            <template #item.university_access="{ item }">
+              <span>{{ item.university_access ? 'دارد' : 'ندارد' }}</span>
+            </template>
+            <template #item.action="{ item }">
+              <div class="d-flex justify-end align-center">
+                <v-btn
+                  class="ml-2"
+                  outlined
+                  small
+                  @click.stop="
+                    current = { ...item };
+                    flag.showExamDialog = true;
+                  "
+                >
+                  <span>امتحانات</span>
+                </v-btn>
+                <v-btn
+                  class="ml-2"
+                  color="success"
+                  outlined
+                  small
+                  @click.stop="
+                    current = { ...item };
+                    model.score = null;
+                    flag.showScoreDialog = true;
+                  "
+                >
+                  <span>ثبت نمره</span>
+                </v-btn>
+                <v-btn
+                  color="error"
+                  dark
+                  depressed
+                  fab
+                  x-small
+                  @click.stop="
+                    current = { ...item };
+                    flag.confirmDialog = true;
+                  "
+                >
+                  <v-icon>mdi-trash-can-outline</v-icon>
+                </v-btn>
+              </div>
+            </template>
+          </v-data-table>
+          <div v-if="pagination.last_page > 1" class="text-center pt-2">
+            <v-pagination
+              v-model="pagination.current_page"
+              :disabled="flag.loading"
+              :length="pagination.last_page"
+              :total-visible="14"
+              circle
+              color="secondary"
+              @input="fetchData"
+              @page-count="pagination.last_page = $event"
+            />
+          </div>
+        </template>
+        <div v-else class="px-4 my-6">هیچ دوره ای انتخاب نشده است</div>
+      </div>
+    </v-card>
+
+    <v-dialog v-if="flag.showFormDialog" v-model="flag.showFormDialog" content-class="rounded-xl" width="500">
+      <CourseStudentForm
+        :data="current"
+        :editMode="flag.editMode"
+        @close="flag.showFormDialog = false"
+        @done="fetchData"
+      />
+    </v-dialog>
+
+    <v-dialog v-if="flag.showExamDialog" v-model="flag.showExamDialog" content-class="rounded-xl" width="800">
+      <CourseStudentExamList :student="current" />
+    </v-dialog>
+
+    <v-dialog v-if="flag.showScoreDialog" v-model="flag.showScoreDialog" content-class="rounded-xl" width="500">
+      <v-card v-if="current" class="pa-6">
+        <div class="d-flex flex-column">
+          <h4 class="mb-4">ثبت امتیاز برای {{ current.name }}</h4>
+          <v-text-field
+            v-model="model.score"
+            autofocus
+            class="text-justify-center"
+            label="امتیاز"
+            outlined
+            @keyup.enter="setStudentScore"
+          />
+          <div class="d-flex align-center justify-end">
+            <v-btn rounded text @click="flag.showScoreDialog = false">انصراف</v-btn>
+            <v-btn color="success" depressed large rounded @click="setStudentScore">ثبت امتیاز</v-btn>
+          </div>
+        </div>
+      </v-card>
+    </v-dialog>
+
+    <ConfirmDialog
+      v-if="current"
+      :loading="flag.dialogLoading"
+      :show="flag.confirmDialog"
+      @close="flag.confirmDialog = false"
+      @confirm="remove"
+    >
+      <template #content>
+        <span>از حذف دسترسی دانشجو</span>
+        <strong class="px-1">{{ current.name }}</strong>
+        <span>از این دوره مطمئن هستید؟</span>
+      </template>
+    </ConfirmDialog>
+  </div>
+</template>
+
+<script>
+import CourseStudentForm from '~/components/forms/CourseStudentForm';
+import ConfirmDialog from '~/components/shared/ConfirmDialog';
+import CourseMixin from '~/utils/course.mixin';
+import CourseStudentExamList from '~/components/shared/CourseStudentExamList';
+
+export default {
+  components: { CourseStudentExamList, ConfirmDialog, CourseStudentForm },
+  mixins: [CourseMixin],
+  data: () => ({
+    flag: {
+      loading: false,
+      loadingCourse: false,
+      isValid: false,
+      dialogLoading: false,
+      showFormDialog: false,
+      showScoreDialog: false,
+      showExamDialog: false,
+      confirmDialog: false,
+      editMode: false
+    },
+    filter: {
+      is_published: null
+    },
+    model: {
+      score: null
+    },
+    pagination: {
+      current_page: 1,
+      last_page: 1,
+      per_page: 15
+    },
+    dataTable: {
+      items: [],
+      headers: [
+        { text: '#', align: 'center', value: 'row', sortable: false, width: 50 },
+        { text: 'دانشجو', value: 'name', sortable: false },
+        { text: 'موبایل', value: 'mobile_number', cellClass: 'ltr', align: 'left', sortable: false },
+        { text: 'وضعیت', value: 'status', align: 'center', sortable: false },
+        { text: 'دسترسی دانشگاه', value: 'university_access', align: 'center', sortable: false },
+        { text: '', value: 'action', align: 'left', sortable: false }
+      ]
+    },
+    currentCourse: null,
+    current: null
+  }),
+  head() {
+    return {
+      title: 'مدیریت دانشجو‌های دوره'
+    };
+  },
+  computed: {
+    hasCourse() {
+      return !!this.$route.query.course_id;
+    },
+    queryGenerator() {
+      const searchParams = new URLSearchParams();
+      if (this.pagination.current_page > 1) {
+        searchParams.set('page', this.pagination.current_page);
+      }
+      for (const item in this.filter) {
+        // check item is not null and has length
+        if (this.filter[item] && this.filter[item].length) {
+          searchParams.set(`filter[${item}]`, this.filter[item].trim());
+        }
+      }
+
+      if (this.filter.is_published !== null) {
+        searchParams.set('filter[is_published]', this.filter.is_published);
+      }
+      return '?' + searchParams.toString();
+    }
+  },
+  watch: {
+    currentCourse: {
+      deep: true,
+      handler(val) {
+        if (val) {
+          this.$router.push({ name: 'course-student', query: { course_id: val.id } });
+          setTimeout(() => {
+            this.fetchData();
+          }, 200);
+        }
+      }
+    }
+  },
+  created() {
+    if (this.$route.params.course) {
+      this.currentCourse = this.$route.params.course;
+      this.fetchData();
+    } else if (this.hasCourse) {
+      this.fetchSingleCourse();
+      this.fetchData();
+    }
+  },
+  methods: {
+    resetAndFetch() {
+      setTimeout(() => {
+        this.pagination.current_page = 1;
+        this.fetchData();
+      }, 150);
+    },
+    async fetchData() {
+      try {
+        this.flag.loading = true;
+        const { data, meta } = await this.$store.dispatch('course/getStudent', {
+          id: this.$route.query.course_id,
+          query: this.queryGenerator
+        });
+        this.dataTable.items = this.normalizeDataTable(data, meta);
+        if (meta) {
+          this.pagination = meta;
+        }
+      } catch (e) {
+        this.errorHandler(e);
+      }
+
+      this.flag.loading = false;
+    },
+    async fetchSingleCourse() {
+      if (this.flag.loadingCourse) return;
+      this.flag.loadingCourse = true;
+      try {
+        const { data } = await this.$store.dispatch('course/single', this.$route.query.course_id);
+        this.currentCourse = data;
+      } catch (e) {
+        this.errorHandler(e);
+      }
+      this.flag.loadingCourse = false;
+    },
+    handleAdd() {
+      this.current = null;
+      this.flag.editMode = false;
+      this.flag.showFormDialog = true;
+    },
+    async remove() {
+      this.flag.dialogLoading = true;
+      try {
+        await this.$store.dispatch('course/deleteStudentAccess', {
+          id: this.$route.query.course_id,
+          modelID: this.current.id
+        });
+        this.flag.confirmDialog = false;
+        await this.fetchData();
+      } catch (e) {
+        this.errorHandler(e);
+      }
+      this.flag.dialogLoading = false;
+    },
+    async setStudentScore() {
+      this.flag.dialogLoading = true;
+      try {
+        await this.$store.dispatch('course/setStudentScore', {
+          id: this.currentCourse.id,
+          modelID: this.current.id,
+          body: {
+            score: this.model.score
+          }
+        });
+      } catch (e) {
+        this.errorHandler(e);
+      }
+      this.flag.dialogLoading = true;
+    }
+  }
+};
+</script>
+
+<style scoped></style>

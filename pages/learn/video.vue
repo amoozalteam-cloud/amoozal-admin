@@ -1,0 +1,265 @@
+<template>
+  <div>
+    <v-card class="pa-2 pa-md-4 rounded-xl mh-screen" flat>
+      <div class="d-flex flex-column">
+        <div class="d-flex justify-space-between mb-4">
+          <div class="d-flex align-center">
+            <h2 class="px-4">ویدئو‌ها</h2>
+            <v-btn color="primary" depressed rounded @click="handleAdd">
+              <v-icon small>mdi-plus</v-icon>
+              <span class="mr-2">افزودن ویدئو</span>
+            </v-btn>
+          </div>
+          <v-spacer />
+          <v-form class="filters d-flex align-center justify-end" @submit.prevent="resetAndFetch">
+            <v-text-field
+              v-model="filter.title"
+              class="ml-2"
+              clearable
+              dense
+              flat
+              hide-details="auto"
+              label="عنوان ویدئو"
+              solo-inverted
+              @click:clear="resetAndFetch"
+            />
+            <v-text-field
+              v-model="filter.descriptions"
+              class="ml-2"
+              clearable
+              dense
+              flat
+              hide-details="auto"
+              label="توضیحات"
+              solo-inverted
+              @click:clear="resetAndFetch"
+            />
+            <v-text-field
+              v-model="filter.admin_desc"
+              class="ml-2"
+              clearable
+              dense
+              flat
+              hide-details="auto"
+              label="توضیحات ادمین"
+              solo-inverted
+              @click:clear="resetAndFetch"
+            />
+            <v-select
+              v-model="filter.is_published"
+              :items="$store.getters.statuses"
+              :readonly="flag.loading"
+              class="ml-2"
+              dense
+              flat
+              hide-details="auto"
+              label="وضعیت"
+              solo-inverted
+              style="max-width: 140px"
+              @change="resetAndFetch"
+              @click:clear="resetAndFetch"
+            />
+            <v-btn :disabled="flag.loading" color="secondary" depressed fab small type="submit">
+              <v-icon :class="{ spinner: flag.loading }">mdi-cached</v-icon>
+            </v-btn>
+          </v-form>
+        </div>
+        <v-data-table
+          :headers="dataTable.headers"
+          :item-class="itemClass"
+          :items="dataTable.items"
+          :loading="flag.loading"
+          class="w-full"
+          disable-filtering
+          disable-pagination
+          hide-default-footer
+        >
+          <template #item.title="{ item }">
+            <span>{{ item.title }}</span>
+            <v-chip v-if="item.is_free" class="mr-2" color="success" outlined small>رایگان</v-chip>
+            <v-chip v-if="item.is_link" class="mr-2" color="error" outlined small>لینک</v-chip>
+          </template>
+          <template #item.duration="{ item }">
+            <span>{{ secondsToTime(item.duration) }}</span>
+          </template>
+          <template #item.status="{ item }">
+            <span>{{ item.is_published ? 'منتشر شده' : 'عدم انتشار' }}</span>
+          </template>
+          <template #item.action="{ item }">
+            <div class="d-flex justify-end align-center">
+              <v-btn
+                class="ml-2"
+                color="black"
+                dark
+                depressed
+                fab
+                x-small
+                @click="
+                  current = { ...item };
+                  flag.isEdit = true;
+                  flag.showFormDialog = true;
+                "
+              >
+                <v-icon>mdi-pencil</v-icon>
+              </v-btn>
+              <v-btn
+                color="error"
+                dark
+                depressed
+                fab
+                x-small
+                @click="
+                  current = { ...item };
+                  flag.confirmDialog = true;
+                "
+              >
+                <v-icon>mdi-trash-can-outline</v-icon>
+              </v-btn>
+            </div>
+          </template>
+        </v-data-table>
+
+        <div v-if="pagination.last_page > 1" class="text-center pt-2">
+          <v-pagination
+            v-model="pagination.current_page"
+            :disabled="flag.loading"
+            :length="pagination.last_page"
+            :total-visible="14"
+            circle
+            color="secondary"
+            @input="fetchData"
+            @page-count="pagination.last_page = $event"
+          />
+        </div>
+      </div>
+    </v-card>
+
+    <v-dialog v-if="flag.showFormDialog" v-model="flag.showFormDialog" content-class="rounded-xl" width="500">
+      <VideoForm :data="current" :editMode="flag.isEdit" @close="flag.showFormDialog = false" @done="fetchData" />
+    </v-dialog>
+
+    <ConfirmDialog
+      v-if="current"
+      :loading="flag.dialogLoading"
+      :name="current.title"
+      :show="flag.confirmDialog"
+      @close="flag.confirmDialog = false"
+      @confirm="remove"
+    />
+  </div>
+</template>
+
+<script>
+import VideoForm from '~/components/forms/VideoForm';
+import ConfirmDialog from '~/components/shared/ConfirmDialog';
+
+export default {
+  components: { ConfirmDialog, VideoForm },
+  data: () => ({
+    flag: {
+      loading: false,
+      isValid: false,
+      dialogLoading: false,
+      showFormDialog: false,
+      confirmDialog: false,
+      isEdit: false
+    },
+    filter: {
+      title: '',
+      admin_desc: '',
+      descriptions: '',
+      is_published: null
+    },
+    pagination: {
+      current_page: 1,
+      last_page: 1,
+      per_page: 15
+    },
+    dataTable: {
+      items: [],
+      headers: [
+        { text: '#', align: 'center', value: 'row', sortable: false, width: 50 },
+        { text: 'شناسه', align: 'center', value: 'id', sortable: false, width: 80 },
+        { text: 'عنوان', value: 'title', align: 'right', sortable: false, width: 400 },
+        { text: 'وضعیت', value: 'status', align: 'center', sortable: false, width: 120 },
+        { text: 'مدت زمان', value: 'duration', align: 'center', sortable: false, width: 120 },
+        { text: 'توضیحات', value: 'descriptions', align: 'center', sortable: false },
+        { text: 'توضیحات ادمین', value: 'admin_desc', align: 'center', sortable: false },
+        { text: '', value: 'action', align: 'left', sortable: false }
+      ]
+    },
+    current: null
+  }),
+  head() {
+    return {
+      title: 'مدیریت ویدئو‌ها'
+    };
+  },
+  computed: {
+    queryGenerator() {
+      const searchParams = new URLSearchParams();
+      if (this.pagination.current_page > 1) {
+        searchParams.set('page', this.pagination.current_page);
+      }
+      for (const item in this.filter) {
+        // check item is not null and has length
+        if (this.filter[item] && this.filter[item].length) {
+          searchParams.set(`filter[${item}]`, this.filter[item].trim());
+        }
+      }
+      if (this.filter.is_published !== null) {
+        searchParams.set('filter[is_published]', this.filter.is_published);
+      }
+      return '?' + searchParams.toString();
+    }
+  },
+  created() {
+    this.fetchData();
+  },
+  methods: {
+    resetAndFetch() {
+      setTimeout(() => {
+        this.pagination.current_page = 1;
+        this.fetchData();
+      }, 150);
+    },
+    async fetchData() {
+      try {
+        this.flag.loading = true;
+        const { data, meta } = await this.$store.dispatch('video/get', this.queryGenerator);
+        this.dataTable.items = this.normalizeDataTable(data, meta);
+        if (meta) {
+          this.pagination = meta;
+        }
+      } catch (e) {
+        this.errorHandler(e);
+      }
+
+      this.flag.loading = false;
+    },
+    handleAdd() {
+      this.current = null;
+      this.flag.isEdit = false;
+      this.flag.showFormDialog = true;
+    },
+    async remove() {
+      this.flag.dialogLoading = true;
+      try {
+        await this.$store.dispatch('video/delete', this.current.id);
+        this.flag.confirmDialog = false;
+        await this.fetchData();
+      } catch (e) {
+        this.errorHandler(e);
+      }
+      this.flag.dialogLoading = false;
+    },
+    itemClass(item) {
+      if (!item.is_published) {
+        return 'inactive';
+      }
+    }
+  }
+};
+</script>
+
+<style scoped></style>
