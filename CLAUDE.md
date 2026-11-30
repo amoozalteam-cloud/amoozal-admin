@@ -3,6 +3,10 @@
 این فایل مرجع همیشگی پروژه است. هر گفتگوی جدید با Claude اول این را می‌خواند.
 صاحب پروژه فنی نیست: قدم‌به‌قدم، به فارسی ساده، و هر بار فقط یک دستور بده و توضیح بده چه می‌کند.
 
+## جهت کسب‌وکار
+- آموزال در حال تبدیل شدن به **مدرسه تخصصی فشن** است. دپارتمان‌های غیر فشن (عکاسی، زبان، معماری) بعداً برداشته می‌شوند؛ تا آن موقع چیزی که آن‌ها را برجسته کند اضافه نکن.
+- سبک طراحی: مینیمال و شیک، متناسب با برند فشن؛ هماهنگ با UI فعلی سایت. قبل از هر تغییر ظاهری، اول تصویر طرح برای تأیید بفرست.
+
 ## قوانین طلایی
 1. **هیچ تغییری مستقیم روی سرور داده نمی‌شود.** اول در GitHub ثبت، بعد روی سرور.
 2. **هر تغییری اول روی staging** (`staging.amoozal.com`) می‌رود، صاحب پروژه تأیید می‌کند، بعد روی سایت اصلی.
@@ -32,11 +36,23 @@
   به‌روزرسانی: `git pull` ← `NODE_OPTIONS=--openssl-legacy-provider npx nuxt build` ← `pm2 restart com.amoozal-staging-gh`.
 - **production:** پوشه `/srv/www/com.amoozal-gh`، pm2 `com.amoozal-gh`، پورت 5001، شاخه `main`. env در pm2: `PORT=5001 HOST=127.0.0.1 NODE_ENV=production`.
 - روند: تغییر روی شاخه ← staging ← تأیید صاحب پروژه ← merge به `main` ← build/کپی در پوشه‌ی production ← `pm2 restart com.amoozal-gh`.
+- دستور انتشار فعلی: پوشه‌ی staging (که build شده و تأیید شده) کپی می‌شود به `com.amoozal-gh-next`، روی `main` checkout، `.env` از production کپی، نسخه‌ی فعلی به `com.amoozal-gh-prev` منتقل و `next` جایش می‌نشیند، `pm2 restart com.amoozal-gh`؛ اگر پورت 5001 جواب ندهد خودکار `prev` برمی‌گردد. پس قبل از انتشار، staging باید دقیقاً روی همان commit باشد.
+- برگشت به نسخه‌ی قبلی: `cd /srv/www && mv com.amoozal-gh com.amoozal-gh-failed && mv com.amoozal-gh-prev com.amoozal-gh && pm2 restart com.amoozal-gh`.
 - **برگشت به نسخه‌ی قدیمی (قبل از GitHub):** `pm2 stop com.amoozal-gh && pm2 start com.amoozal && pm2 save` (pm2 `com.amoozal` = پوشه‌ی قدیمی، متوقف).
 - staging قدیمی: pm2 `com.amoozal-staging` (متوقف)، پوشه `/srv/www/com.amoozal-staging`.
 - اسکریپت‌های `package.json` از `set NODE_OPTIONS=...` (سینتکس ویندوز) استفاده می‌کنند و روی لینوکس اثر ندارد؛ build را با `NODE_OPTIONS=--openssl-legacy-provider npx nuxt build` اجرا کن.
 - همه‌ی صفحات از API اصلی (`https://api.amoozal.ir`، در `plugins/dynamic-domain.js`) می‌خوانند؛ staging هم به دیتای واقعی وصل است.
 - سرور اتصال‌های خارج از ایران را قطع می‌کند؛ Claude نمی‌تواند سایت را مستقیم باز کند → صاحب پروژه عکس می‌فرستد.
+
+## کمپین جمعه سیاه — با کد روشن و خاموش می‌شود (نه از پنل ادمین)
+- **قیمت‌ها و اینکه کدام دوره در کمپین است** در API تعیین می‌شود: `amoozal-api/web-server/config/black_friday.php`
+  - `enabled` (از env `BLACK_FRIDAY_ENABLED`، پیش‌فرض true) کل کمپین را روشن/خاموش می‌کند.
+  - `course_prices`: کلید = شناسه‌ی CourseSellType، مقدار = قیمت کمپین (تومان). فقط sell typeهای این لیست `is_black_friday` می‌گیرند.
+  - `package_discounts`: درصد تخفیف پکیج‌ها.
+  - سرویس: `app/Services/BlackFridayPricingService.php`.
+- دوره‌ای که تخفیف معمولی (fake_price) دارد ولی در این لیست نیست، بج تخفیف می‌گیرد ولی دکمه «جمعه سیاه» نه (مثل Learning-Figure-Drawing).
+- **سایت:** شمارنده‌ها با `blackFridayEndsAt` در `amoozal-site/config/homeMobile.js` خودکار مخفی می‌شوند. `config/blackFriday.js` (enabled:false) فقط بنر استاتیک هدر را کنترل می‌کند.
+- **پایین آوردن کمپین:** در API `BLACK_FRIDAY_ENABLED=false` (یا `enabled` در config) + `php artisan config:clear`/cache. روش deploy امن برای API هنوز راه‌اندازی نشده؛ با احتیاط و قدم‌به‌قدم.
 
 ## کارهای انجام‌شده (۲۰۲۶-۱۱-۲۹)
 - انتقال کد سه بخش به GitHub.
@@ -58,4 +74,7 @@
 ## کارهای جاری
 - [x] staging با کد GitHub و روش deploy (staging ← تأیید ← production) — ۲۰۲۶-۱۱-۲۹.
 - [x] کارت‌های جمعه سیاه (بج قرمز تخفیف + ردیف قیمت با «… تومان کمتر») — روی سایت اصلی منتشر شد ۲۰۲۶-۱۱-۲۹.
+- [x] صفحه اصلی جدید (۲۰۲۶-۱۱-۲۹/۳۰): موبایل همه دسته‌ها زیر هم (بدون تب)، شمارنده جمعه سیاه، نوار اعتماد زمردی (+۵۵,۰۰۰ دانشجو، +۱۱۰ دوره، +۴۰ مدرس)، کادر مشاوره، سوالات پرتکرار، نوار مینی مستر بنفش؛ دسکتاپ: شمارنده به‌جای بنر هدر تا پایان کمپین، نوار اعتماد بعد از ردیف اول، کادر مشاوره یک‌ردیفه، FAQ دوستونه. محتوا در `config/homeMobile.js` (تاریخ پایان کمپین: ۲۰۲۶-۱۲-۰۵ ۰۰:۰۰ تهران).
+- [ ] بعد از کمپین: پاک کردن `blackFridayEndsAt` لازم نیست (خودکار مخفی می‌شود)؛ ولی کارت‌های جمعه سیاه به فیلد `is_black_friday` از API وابسته‌اند.
+- [ ] پیشنهاد آینده: گالری «آثار دانشجویان» (نیاز به عکس از صاحب پروژه).
 - [ ] همین روش deploy برای `amoozal-api` و `amoozal-admin` (هنوز از پوشه‌های قدیمی و git قدیمی اجرا می‌شوند).
