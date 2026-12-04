@@ -54,6 +54,15 @@
 - `composer.lock` در git است؛ vendor روی سرور (در git نیست). اگر composer.lock عوض شد، `composer install --no-dev` لازم است.
 - بررسی‌نشده: صف‌های supervisor (اگر worker به این پوشه‌ها وصل است، بعد از تغییر کد باید restart شود).
 
+## روش انتشار پنل ادمین (amoozal-admin) — از ۲۰۲۶-۱۲-۰۴
+- Nuxt با `ssr:false` و `target:'static'`؛ nginx فقط پوشه‌ی `dist` را سرو می‌کند. کلید فقط‌خواندنی: `/root/.ssh/amoozal_admin_deploy`، host alias `github-amoozal-admin`.
+- **live:** `/srv/www/com.amoozal.admin` (admin.amoozal.ir)، شاخه `main`. **staging:** `/srv/www/com.amoozal-staging.admin` (staging-admin.amoozal.com). هر دو git متصل به GitHub؛ git قدیمی در `.git-gitlab-old`. بکاپ staging قدیمی: `/root/backup-staging-admin-20261204.tgz`.
+- `plugins/dynamic-domain.js`: روی `staging-admin.*` به `https://staging-api.amoozal.com` وصل می‌شود (دیتابیس staging)؛ بقیه به `api.amoozal.ir`. چون این تصمیم در مرورگر گرفته می‌شود، **همان dist برای هر دو کار می‌کند**.
+- ورود در staging: پیامک نمی‌آید؛ کد = سال+ماه میلادی (مثلاً دسامبر ۲۰۲۶ ← `2612`).
+- staging: `git fetch && git reset --hard origin/<شاخه>` ← `NODE_OPTIONS=--openssl-legacy-provider npx nuxt generate` (حدود ۳-۵ دقیقه، لاگ در `/root/staging-admin-build.log`).
+- production (پیشنهاد، هنوز اجرا نشده): بعد از تأیید و merge به `main`، در پوشه live: `git pull --ff-only`، بعد `dist` فعلی ← `dist-prev` و `dist` ساخته‌شده‌ی staging (روی همان commit) کپی شود. برگشت: جابه‌جایی `dist-prev`.
+- ⚠️ `dist/` در git ثبت شده (۱۴۷ فایل). برداشتن آن از git باید با احتیاط باشد (pull روی live فایل‌های dist را پاک می‌کند) → اول `dist` را از روند pull جدا کن.
+
 ## کمپین جمعه سیاه — با کد روشن و خاموش می‌شود (نه از پنل ادمین)
 - **قیمت‌ها و اینکه کدام دوره در کمپین است** در API تعیین می‌شود: `amoozal-api/web-server/config/black_friday.php`
   - `enabled` (از env `BLACK_FRIDAY_ENABLED`، پیش‌فرض true) کل کمپین را روشن/خاموش می‌کند.
@@ -99,5 +108,5 @@
 - [ ] بعد از کمپین: پاک کردن `blackFridayEndsAt` لازم نیست (خودکار مخفی می‌شود)؛ ولی کارت‌های جمعه سیاه به فیلد `is_black_friday` از API وابسته‌اند.
 - [ ] پیشنهاد آینده: گالری «آثار دانشجویان» (نیاز به عکس از صاحب پروژه).
 - [x] deploy امن API (live و staging متصل به GitHub) — ۲۰۲۶-۱۲-۰۴.
-- [ ] فرم‌ساز آموزال (بخش بالا) — قدم بعدی: deploy امن ادمین، بعد رمز دیتابیس.
-- [ ] همین روش deploy برای `amoozal-admin` (هنوز از پوشه‌ی قدیمی و git قدیمی اجرا می‌شود).
+- [x] ادمین live و staging متصل به GitHub؛ staging-admin به staging-api وصل است — ۲۰۲۶-۱۲-۰۴.
+- [ ] فرم‌ساز آموزال (بخش بالا) — قدم بعدی: رمز دیتابیس (امنیتی ۱)، بعد جدول‌ها و API فرم‌ساز روی شاخه و staging.
