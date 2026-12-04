@@ -58,3 +58,14 @@ export const LEARNING_PATH_MODEL = (id = '', payload = '') =>
   `/admin/learning_path/${id}/learning_path_model/${payload}`;
 export const LEARNING_PATH_MODEL_STEP = (id = '', payloadID = '', payload = '') =>
   `/admin/learning_path/${id}/learning_path_model/${payloadID}/step/${payload}`;
+
+// فرم‌ساز
+export const FORM = (payload = '') => `/admin/form/${payload}`;
+export const FORM_QUESTIONS = (id) => `/admin/form/${id}/questions`;
+export const FORM_DUPLICATE = (id) => `/admin/form/${id}/duplicate`;
+export const FORM_MEDIA = () => '/admin/form/media';
+export const FORM_SUBMISSIONS = (id, payload = '') => `/admin/form/${id}/submission${payload}`;
+export const FORM_SUBMISSION = (id, submissionId) => `/admin/form/${id}/submission/${submissionId}`;
+export const FORM_SUBMISSION_STATS = (id) => `/admin/form/${id}/submission/stats`;
+export const FORM_SUBMISSION_EXPORT = (id) => `/admin/form/${id}/submission/export`;
+export const FORM_FILE = (id, path) => `/admin/form/${id}/file?path=${encodeURIComponent(path)}`;

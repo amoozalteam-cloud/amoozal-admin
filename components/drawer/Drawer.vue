@@ -102,6 +102,7 @@ export default {
       { title: 'دانشجویان', path: '/student', icon: 'mdi-account-group' },
       { title: 'تخفیف‌ها', path: '/discount', icon: 'mdi-sale' },
       // { title: 'نظرات', path: '/comments', icon: 'mdi-comment-account' },
+      { title: 'فرم‌ها', path: '/form', icon: 'mdi-form-select' },
       { title: 'نظرسنجی', path: '/survey', icon: 'mdi-frequently-asked-questions' },
       { title: 'جلسه زنده', path: '/live', icon: 'mdi-cast-education' }
     ]
