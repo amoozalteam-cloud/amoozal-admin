@@ -44,6 +44,16 @@
 - همه‌ی صفحات از API اصلی (`https://api.amoozal.ir`، در `plugins/dynamic-domain.js`) می‌خوانند؛ staging هم به دیتای واقعی وصل است.
 - سرور اتصال‌های خارج از ایران را قطع می‌کند؛ Claude نمی‌تواند سایت را مستقیم باز کند → صاحب پروژه عکس می‌فرستد.
 
+## روش انتشار API (amoozal-api) — از ۲۰۲۶-۱۲-۰۴
+- سرور با کلید فقط‌خواندنی (`/root/.ssh/amoozal_api_deploy`، host alias `github-amoozal-api`) از GitHub می‌خواند. پوشه‌های live و staging هر دو git متصل به GitHub دارند؛ تاریخچه‌ی GitLab قدیمی در `.git-gitlab-old` داخل همان پوشه‌ها (کنار گذاشته، پاک نشده).
+- **live:** `/srv/www/com.amoozal.api`، شاخه `main`. Laravel از php8.2-fpm (`web-server/public`)، Go با systemd `amoozal-go-api` (پورت 3001، `.env` داخل `go-server`). دیتابیس `amoozal`. تنظیمات Laravel کش نشده (`.env` مستقیم خوانده می‌شود).
+- **staging:** `/srv/www/com.amoozal-staging.api` → `staging-api.amoozal.com`؛ Go: systemd `amoozal-staging-go-api` (پورت 3004). **دیتابیس جدا: `amoozal_staging`** (هم Laravel هم Go) → آزمایش روی staging به داده‌ی واقعی دست نمی‌زند. بکاپ کد قدیمی staging: `/root/backup-staging-api-20261204.tgz`.
+- روند: شاخه‌ی کاری در GitHub ← روی staging: `git fetch && git reset --hard origin/<شاخه>` + `php artisan migrate --force` ← تأیید صاحب پروژه ← merge به `main` ← روی live: بکاپ دیتابیس (pg_dump) + ذخیره‌ی commit فعلی + `git pull --ff-only` + `php artisan migrate --force`.
+- برگشت live: `git reset --hard <commit قبلی>` (+ rollback migration در صورت نیاز).
+- migration معلق روی live (۲۰۲۶-۱۲-۰۴): `2026_10_19_021326_make_intro_video_arvan_uuid_nullable_in_courses_table` (فقط DROP NOT NULL، بی‌خطر؛ با اولین migrate اجرا می‌شود). روی staging: `2026_10_25_041916_create_auto_video_uploads_table`.
+- `composer.lock` در git است؛ vendor روی سرور (در git نیست). اگر composer.lock عوض شد، `composer install --no-dev` لازم است.
+- بررسی‌نشده: صف‌های supervisor (اگر worker به این پوشه‌ها وصل است، بعد از تغییر کد باید restart شود).
+
 ## کمپین جمعه سیاه — با کد روشن و خاموش می‌شود (نه از پنل ادمین)
 - **قیمت‌ها و اینکه کدام دوره در کمپین است** در API تعیین می‌شود: `amoozal-api/web-server/config/black_friday.php`
   - `enabled` (از env `BLACK_FRIDAY_ENABLED`، پیش‌فرض true) کل کمپین را روشن/خاموش می‌کند.
@@ -87,5 +97,6 @@
 - [x] صفحه اصلی جدید (۲۰۲۶-۱۱-۲۹/۳۰): موبایل همه دسته‌ها زیر هم (بدون تب)، شمارنده جمعه سیاه، نوار اعتماد زمردی (+۵۵,۰۰۰ دانشجو، +۱۱۰ دوره، +۴۰ مدرس)، کادر مشاوره، سوالات پرتکرار، نوار مینی مستر بنفش؛ دسکتاپ: شمارنده به‌جای بنر هدر تا پایان کمپین، نوار اعتماد بعد از ردیف اول، کادر مشاوره یک‌ردیفه، FAQ دوستونه. محتوا در `config/homeMobile.js` (تاریخ پایان کمپین: ۲۰۲۶-۱۲-۰۵ ۰۰:۰۰ تهران).
 - [ ] بعد از کمپین: پاک کردن `blackFridayEndsAt` لازم نیست (خودکار مخفی می‌شود)؛ ولی کارت‌های جمعه سیاه به فیلد `is_black_friday` از API وابسته‌اند.
 - [ ] پیشنهاد آینده: گالری «آثار دانشجویان» (نیاز به عکس از صاحب پروژه).
-- [ ] فرم‌ساز آموزال (بخش بالا) — قدم بعدی: deploy امن API/ادمین.
-- [ ] همین روش deploy برای `amoozal-api` و `amoozal-admin` (هنوز از پوشه‌های قدیمی و git قدیمی اجرا می‌شوند).
+- [x] deploy امن API (live و staging متصل به GitHub) — ۲۰۲۶-۱۲-۰۴.
+- [ ] فرم‌ساز آموزال (بخش بالا) — قدم بعدی: deploy امن ادمین، بعد رمز دیتابیس.
+- [ ] همین روش deploy برای `amoozal-admin` (هنوز از پوشه‌ی قدیمی و git قدیمی اجرا می‌شود).
