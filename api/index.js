@@ -66,6 +66,7 @@ export const FORM_DUPLICATE = (id) => `/admin/form/${id}/duplicate`;
 export const FORM_MEDIA = () => '/admin/form/media';
 export const FORM_SUBMISSIONS = (id, payload = '') => `/admin/form/${id}/submission${payload}`;
 export const FORM_SUBMISSION = (id, submissionId) => `/admin/form/${id}/submission/${submissionId}`;
+export const FORM_SUBMISSION_PAYMENT = (id, submissionId) => `/admin/form/${id}/submission/${submissionId}/payment`;
 export const FORM_SUBMISSION_STATS = (id) => `/admin/form/${id}/submission/stats`;
 export const FORM_SUBMISSION_EXPORT = (id) => `/admin/form/${id}/submission/export`;
 export const FORM_FILE = (id, path) => `/admin/form/${id}/file?path=${encodeURIComponent(path)}`;

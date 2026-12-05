@@ -21,9 +21,7 @@
           <v-autocomplete
             v-model="model[sourceKey]"
             :disabled="!model[typeKey]"
-            :item-text="
-              model[typeKey] === 'CATEGORY' || model[typeKey] === 'ADVERTISEMENT_BANNER' ? 'title' : 'header_title'
-            "
+            :item-text="titleKey"
             :items="sources"
             :loading="flag.loading"
             :rules="[(v) => !!v || 'انتخاب مرجع درس الزامیست']"
@@ -99,6 +97,15 @@ export default {
       search: ''
     };
   },
+  computed: {
+    // فیلد عنوان هر نوع منبع (فرم‌ها «title» دارند، دوره‌ها «header_title»)
+    titleKey() {
+      return ['CATEGORY', 'ADVERTISEMENT_BANNER', 'FORM'].includes(this.model[this.typeKey]) ? 'title' : 'header_title';
+    },
+    filterKey() {
+      return ['ADVERTISEMENT_BANNER', 'FORM'].includes(this.model[this.typeKey]) ? 'title' : 'header_title';
+    }
+  },
   watch: {
     'flag.isValid'(val) {
       this.$emit('valid', val);
@@ -118,12 +125,7 @@ export default {
         setTimeout(async () => {
           if (!this.flag.loading) {
             this.flag.loading = true;
-            const query =
-              this.search && this.search.length
-                ? `?filter[${this.model[this.typeKey] === 'ADVERTISEMENT_BANNER' ? 'title' : 'header_title'}]=${
-                    this.search
-                  }`
-                : '';
+            const query = this.search && this.search.length ? `?filter[${this.filterKey}]=${this.search}` : '';
             const { data } = await this.$store.dispatch(`${this.model[this.typeKey].toLowerCase()}/get`, query);
             this.sources = data;
             this.flag.loading = false;

@@ -105,7 +105,8 @@
               :source="source"
               :types="[
                 { text: 'دسته بندی', value: 'CATEGORY' },
-                { text: 'دوره', value: 'COURSE' }
+                { text: 'دوره', value: 'COURSE' },
+                { text: 'فرم', value: 'FORM' }
               ]"
               class="mb-2"
               no-order

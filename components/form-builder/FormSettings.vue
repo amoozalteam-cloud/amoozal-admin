@@ -56,6 +56,8 @@
     </v-col>
 
     <v-col cols="12" md="5">
+      <FormPayment :form="form" class="mb-4" />
+
       <v-card class="rounded-xl pa-4" color="grey lighten-4" flat>
         <div class="font-weight-bold mb-2">
           <v-icon color="primary" small>mdi-shield-check</v-icon>
@@ -84,10 +86,11 @@
 <script>
 import datePicker from 'vue-persian-datetime-picker';
 import FormImageUpload from './FormImageUpload';
+import FormPayment from './FormPayment';
 import { FORM_PUBLIC_BASE } from '~/utils/form-builder';
 
 export default {
-  components: { datePicker, FormImageUpload },
+  components: { datePicker, FormImageUpload, FormPayment },
   props: {
     form: { type: Object, required: true }
   },

@@ -6,6 +6,7 @@ import {
   FORM_QUESTIONS,
   FORM_SUBMISSION,
   FORM_SUBMISSION_EXPORT,
+  FORM_SUBMISSION_PAYMENT,
   FORM_SUBMISSION_STATS,
   FORM_SUBMISSIONS
 } from '~/api';
@@ -74,6 +75,13 @@ export const actions = {
   },
   stats(_, id) {
     return this.$axios.$get(FORM_SUBMISSION_STATS(id));
+  },
+  submission(_, { id, submissionId }) {
+    return this.$axios.$get(FORM_SUBMISSION(id, submissionId));
+  },
+  // ثبت دستی پرداخت (مرحله‌ی دوم، حضوری، کارت‌به‌کارت)
+  recordPayment(_, { id, submissionId, amount, note }) {
+    return this.$axios.$post(FORM_SUBMISSION_PAYMENT(id, submissionId), { amount, note });
   },
   deleteSubmission(_, { id, submissionId }) {
     return this.$axios.$delete(FORM_SUBMISSION(id, submissionId));

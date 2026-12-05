@@ -265,6 +265,15 @@ export default {
         cover_image_url: data.cover_image_url,
         status: data.status,
         settings: data.settings || {},
+        payment: {
+          enabled: false,
+          price: null,
+          two_stage: false,
+          first_amount: null,
+          title: '',
+          gateways: ['bank', 'snappay'],
+          ...(data.payment || {})
+        },
         opens_at: isoToLocal(data.opens_at),
         closes_at: isoToLocal(data.closes_at)
       };
@@ -276,13 +285,18 @@ export default {
     },
     formPayload() {
       if (!this.form) return {};
-      const { title, slug, description, cover_image, settings, opens_at, closes_at } = this.form;
+      const { title, slug, description, cover_image, settings, payment, opens_at, closes_at } = this.form;
       return {
         title,
         slug,
         description,
         cover_image,
         settings,
+        payment: {
+          ...payment,
+          price: Number(payment.price) || 0,
+          first_amount: payment.two_stage ? Number(payment.first_amount) || 0 : 0
+        },
         opens_at: opens_at || null,
         closes_at: closes_at || null
       };
@@ -334,6 +348,20 @@ export default {
         if ((q.logic || []).some((rule) => !later.includes(rule.goto))) {
           return this.fail(q, `«${q.title}»: مقصد یکی از پرش‌ها معتبر نیست (باید سؤال بعدی باشد).`);
         }
+      }
+      const pay = this.form.payment;
+      if (pay.enabled) {
+        const price = Number(pay.price) || 0;
+        const first = Number(pay.first_amount) || 0;
+        const bad = (message) => {
+          this.tab = 'settings';
+          this.$toast.error(message, { duration: 5000 });
+          return false;
+        };
+        if (price < 1000) return bad('پرداخت: مبلغ فرم را به تومان وارد کنید.');
+        if (pay.two_stage && (first < 1000 || first >= price))
+          return bad('پرداخت: مبلغ مرحله‌ی اول باید از کل مبلغ کمتر باشد.');
+        if (!pay.gateways || !pay.gateways.length) return bad('پرداخت: حداقل یک روش پرداخت انتخاب کنید.');
       }
       if (publish || this.form.status === 'published') {
         if (!this.questions.some((q) => q.type === 'mobile')) {

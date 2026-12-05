@@ -192,6 +192,18 @@
       <v-col cols="12" md="7">
         <v-text-field v-model="q.settings.button_url" class="latin" dense label="لینک دکمه" outlined />
       </v-col>
+      <v-col cols="12">
+        <v-checkbox
+          :input-value="!!q.settings.no_payment"
+          class="mt-0"
+          color="primary"
+          dense
+          hint="اگر فرم پرداخت دارد، کسی که به این صفحه‌ی پایان برسد پرداخت نمی‌کند (مثلاً ردی آزمون یا «فقط سؤال دارم»)"
+          label="بدون پرداخت"
+          persistent-hint
+          @change="$set(q.settings, 'no_payment', !!$event)"
+        />
+      </v-col>
     </v-row>
     <v-row v-if="q.type === 'welcome'" dense>
       <v-col cols="12" md="5">
