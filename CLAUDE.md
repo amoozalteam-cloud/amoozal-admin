@@ -169,7 +169,7 @@
 - هر سه مخزن: `main` = `form-builder` (API `7d95f0d`، ادمین `b97d6ba`، سایت `2ab4f4f`).
 - API live: بکاپ دیتابیس قبل از انتشار `/root/backup-amoozal-db-20261205.dump` (۳۹M)؛ commit قبلی در `/root/api-commit-before-20261205.txt` (`b0cc2f2`)؛ ۴ migration اجرا شد (شامل migration معلق `2026_10_19_*`).
 - ادمین live: `dist` قبلی ← `/srv/www/com.amoozal.admin/dist-prev-20261205`؛ `dist` از staging-admin کپی شد. ⚠️ در git پوشه‌ی live، `dist` تغییر‌کرده دیده می‌شود (عادی است).
-- سایت live: نسخه‌ی قبلی ← `/srv/www/com.amoozal-gh-prev` (و قبل‌تر `com.amoozal-gh-prev-old-20261205`).
+- سایت live: الان `a7398a4` (عکس تمام‌صفحه‌ی موبایل، بدون گفتینو در فرم، لینک «رفتن به سایت» بعد از درخواست مشاوره). نسخه‌ی قبلی ← `/srv/www/com.amoozal-gh-prev`؛ پوشه‌های قدیمی‌تر `com.amoozal-gh-prev-old-20261205` و `com.amoozal-gh-prev-2026…` (بعد از چند روز بدون مشکل پاک شوند؛ دیسک ~۸۶٪).
 - روی live درگاه **واقعی** است. باقی‌مانده: یک پرداخت واقعی کوچک (۱۰۰۰ تومان) برای آزمایش، عوض کردن رمز دیتابیس، انتقال رمز درگاه ملت به `.env`.
 
 ### پرداخت فرم — خواسته‌ی صاحب پروژه (۲۰۲۶-۱۲-۰۵)
