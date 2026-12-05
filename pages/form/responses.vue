@@ -76,6 +76,7 @@
         <v-col cols="6" md="3">
           <div class="stat red-stat">
             <b>{{ fa(stats.payment.unpaid) }}</b> پرداخت‌نشده (پیگیری)
+            <span v-if="stats.payment.consult" class="caption">({{ fa(stats.payment.consult) }} درخواست مشاوره)</span>
           </div>
         </v-col>
         <v-col cols="6" md="3">
@@ -120,6 +121,7 @@
               <span v-if="item.payment" :class="'chip ' + item.payment.status">{{
                 statusLabel(item.payment.status)
               }}</span>
+              <span v-if="isConsult(item)" class="chip consult mr-1">مشاوره</span>
             </template>
             <template #item.paid="{ item }">
               <span v-if="item.payment">{{ money(item.payment.paid) }}</span>
@@ -179,6 +181,9 @@
               <strong>پرداخت</strong>
               <v-spacer />
               <span :class="'chip ' + selected.payment.status">{{ statusLabel(selected.payment.status) }}</span>
+            </div>
+            <div v-if="selected.payment.consult_requested_at" class="consult-note mb-2">
+              درخواست مشاوره داده — {{ dateTime(selected.payment.consult_requested_at) }}
             </div>
             <div class="pay-row">
               <span>مبلغ کل</span><span>{{ money(selected.payment.price) }} تومان</span>
@@ -282,6 +287,7 @@ export default {
     paymentFilters: [
       { text: 'همه‌ی وضعیت‌ها', value: '' },
       { text: 'پرداخت‌نشده', value: 'unpaid' },
+      { text: 'درخواست مشاوره (پرداخت‌نشده)', value: 'consult' },
       { text: 'مرحله‌ی اول پرداخت شد', value: 'first_paid' },
       { text: 'پرداخت کامل', value: 'paid' }
     ],
@@ -336,6 +342,9 @@ export default {
     parseMoney(text) {
       const digits = this.toEnglishDigit(String(text || '')).replace(/[^\d]/g, '');
       return digits ? Number(digits) : null;
+    },
+    isConsult(item) {
+      return !!(item.payment && item.payment.consult_requested_at && item.payment.status === 'unpaid');
     },
     statusLabel(status) {
       return { unpaid: 'پرداخت‌نشده', first_paid: 'مرحله‌ی اول پرداخت شد', paid: 'پرداخت کامل' }[status] || status;
@@ -497,6 +506,19 @@ export default {
     background: #ffe9e9;
     color: #e04848;
   }
+
+  &.consult {
+    background: #eef0ff;
+    color: #4a55c8;
+  }
+}
+
+.consult-note {
+  font-size: 12.5px;
+  background: #eef0ff;
+  color: #4a55c8;
+  border-radius: 8px;
+  padding: 6px 10px;
 }
 
 .pay-box {
