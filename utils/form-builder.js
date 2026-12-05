@@ -1,5 +1,7 @@
 // آدرس صفحه‌ی عمومی فرم در سایت (قدم ۳ فرم‌ساز؛ اگر آدرس عوض شد فقط همین‌جا)
-export const FORM_PUBLIC_BASE = 'https://amoozal.com/form/';
+// فرم‌های ساخته‌شده در staging-admin در دیتابیس staging هستند ← روی staging.amoozal.com دیده می‌شوند
+const onStaging = typeof window !== 'undefined' && window.location.host.startsWith('staging-admin.');
+export const FORM_PUBLIC_BASE = onStaging ? 'https://staging.amoozal.com/form/' : 'https://amoozal.com/form/';
 
 export const publicFormUrl = (slug) => FORM_PUBLIC_BASE + slug;
 
