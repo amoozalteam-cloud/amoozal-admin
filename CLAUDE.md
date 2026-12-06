@@ -38,6 +38,7 @@
 - روند: تغییر روی شاخه ← staging ← تأیید صاحب پروژه ← merge به `main` ← build/کپی در پوشه‌ی production ← `pm2 restart com.amoozal-gh`.
 - دستور انتشار فعلی: پوشه‌ی staging (که build شده و تأیید شده) کپی می‌شود به `com.amoozal-gh-next`، روی `main` checkout، `.env` از production کپی، نسخه‌ی فعلی به `com.amoozal-gh-prev` منتقل و `next` جایش می‌نشیند، `pm2 restart com.amoozal-gh`؛ اگر پورت 5001 جواب ندهد خودکار `prev` برمی‌گردد. پس قبل از انتشار، staging باید دقیقاً روی همان commit باشد.
 - برگشت به نسخه‌ی قبلی: `cd /srv/www && mv com.amoozal-gh com.amoozal-gh-failed && mv com.amoozal-gh-prev com.amoozal-gh && pm2 restart com.amoozal-gh`.
+- **از ۲۰۲۶-۱۲-۰۶ فقط یک نسخه‌ی قبلی نگه داشته می‌شود:** در دستور انتشار، `com.amoozal-gh-prev` موجود پاک شود (نه تغییر نام) — هر نسخه ~۸۰۰ مگابایت است. پنج نسخه‌ی قدیمی پاک شد و دیسک از ۹۱٪ به ۸۶٪ رسید. دستور انتشار باید قبل از جابه‌جایی چک کند `main` پوشه‌ی جدید = commit پوشه‌ی staging (بعد از `git fetch`).
 - **برگشت به نسخه‌ی قدیمی (قبل از GitHub):** `pm2 stop com.amoozal-gh && pm2 start com.amoozal && pm2 save` (pm2 `com.amoozal` = پوشه‌ی قدیمی، متوقف).
 - staging قدیمی: pm2 `com.amoozal-staging` (متوقف)، پوشه `/srv/www/com.amoozal-staging`.
 - اسکریپت‌های `package.json` از `set NODE_OPTIONS=...` (سینتکس ویندوز) استفاده می‌کنند و روی لینوکس اثر ندارد؛ build را با `NODE_OPTIONS=--openssl-legacy-provider npx nuxt build` اجرا کن.
