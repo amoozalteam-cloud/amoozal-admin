@@ -64,6 +64,8 @@ export default {
     allLists: [
       { title: 'داشبورد', path: '/', icon: 'mdi-view-dashboard', name: 'dashboard' },
       { title: 'داشبورد فروش', path: '/sales', icon: 'mdi-chart-box', name: 'sales' },
+      { title: 'داشبورد مارکتینگ', path: '/marketing', icon: 'mdi-chart-donut', name: 'marketing' },
+      { title: 'لینک‌ساز utm', path: '/utm', icon: 'mdi-link-variant', name: 'utm' },
       { title: 'دسته‌بندی', path: '/category', icon: 'mdi-shape', name: 'category' },
       {
         title: 'محتوای سایت',

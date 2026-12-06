@@ -72,3 +72,5 @@ export const FORM_SUBMISSION_EXPORT = (id) => `/admin/form/${id}/submission/expo
 export const FORM_FILE = (id, path) => `/admin/form/${id}/file?path=${encodeURIComponent(path)}`;
 export const STAFF = (payload = '') => `/admin/staff/${payload}`;
 export const SALES = (path = '') => `/admin/dashboard/sales/${path}`;
+export const MARKETING = (path = '') => `/admin/dashboard/marketing/${path}`;
+export const UTM_LINK = (payload = '') => `/admin/utm-link/${payload}`;
