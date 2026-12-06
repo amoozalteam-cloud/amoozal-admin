@@ -148,7 +148,7 @@ export default {
   },
 
   router: {
-    middleware: ['auth', 'scroll']
+    middleware: ['auth', 'role', 'scroll']
   },
 
   vuetify: {

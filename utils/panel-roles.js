@@ -1,0 +1,30 @@
+// سطح‌های پنل (admin_profiles.role). /auth/me برای ادمین کامل «ADMIN-PROFILE» برمی‌گرداند.
+export const ROLES = [
+  { value: 'administrator', text: 'ادمین کامل', hint: 'همه‌ی بخش‌ها، ویرایش و تنظیمات، تعریف کاربر' },
+  { value: 'sales', text: 'فروش', hint: 'داشبورد فروش، لیدها با شماره، خریدها، خروجی اکسل — بدون ویرایش' },
+  { value: 'marketing', text: 'مارکتینگ', hint: 'آمار لید و فروش، منبع‌ها و لینک utm — بدون شماره و بدون اکسل' }
+];
+
+export function roleText(value) {
+  const r = ROLES.find((x) => x.value === value);
+  return r ? r.text : value;
+}
+
+export function panelRole(user) {
+  const role = user && user.role;
+  if (role === 'ADMIN-PROFILE' || role === 'administrator') return 'administrator';
+  if (role === 'view') return 'administrator'; // نقش قدیمی؛ سرور فقط GET می‌دهد
+  if (role === 'sales' || role === 'marketing') return role;
+  return null;
+}
+
+// صفحه‌هایی که فروش و مارکتینگ می‌بینند (بقیه را سرور هم نمی‌دهد)
+export const ROLE_PAGES = {
+  sales: [{ title: 'پنل فروش', path: '/panel', icon: 'mdi-chart-box' }],
+  marketing: [{ title: 'پنل مارکتینگ', path: '/panel', icon: 'mdi-chart-box' }]
+};
+
+export function roleAllows(role, path) {
+  if (role === 'administrator') return true;
+  return (ROLE_PAGES[role] || []).some((p) => path === p.path || path.startsWith(p.path + '/'));
+}

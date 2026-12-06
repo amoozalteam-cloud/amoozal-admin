@@ -70,3 +70,4 @@ export const FORM_SUBMISSION_PAYMENT = (id, submissionId) => `/admin/form/${id}/
 export const FORM_SUBMISSION_STATS = (id) => `/admin/form/${id}/submission/stats`;
 export const FORM_SUBMISSION_EXPORT = (id) => `/admin/form/${id}/submission/export`;
 export const FORM_FILE = (id, path) => `/admin/form/${id}/file?path=${encodeURIComponent(path)}`;
+export const STAFF = (payload = '') => `/admin/staff/${payload}`;

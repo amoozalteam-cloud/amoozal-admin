@@ -55,12 +55,13 @@
 <script>
 import DrawerGroup from '~/components/drawer/DrawerGroup';
 import DrawerListItem from '~/components/drawer/DrawerListItem';
+import { panelRole, ROLE_PAGES } from '~/utils/panel-roles';
 
 export default {
   components: { DrawerListItem, DrawerGroup },
   data: () => ({
     miniDrawer: false,
-    lists: [
+    allLists: [
       { title: 'داشبورد', path: '/', icon: 'mdi-view-dashboard', name: 'dashboard' },
       { title: 'دسته‌بندی', path: '/category', icon: 'mdi-shape', name: 'category' },
       {
@@ -104,10 +105,16 @@ export default {
       // { title: 'نظرات', path: '/comments', icon: 'mdi-comment-account' },
       { title: 'فرم‌ها', path: '/form', icon: 'mdi-form-select' },
       { title: 'نظرسنجی', path: '/survey', icon: 'mdi-frequently-asked-questions' },
-      { title: 'جلسه زنده', path: '/live', icon: 'mdi-cast-education' }
+      { title: 'جلسه زنده', path: '/live', icon: 'mdi-cast-education' },
+      { title: 'کاربران پنل', path: '/staff', icon: 'mdi-account-key', name: 'staff' }
     ]
   }),
   computed: {
+    lists() {
+      const role = panelRole(this.$auth.user);
+      if (role === 'administrator') return this.allLists;
+      return ROLE_PAGES[role] || [];
+    },
     showParent() {
       return (children) => {
         for (const i in children) {
