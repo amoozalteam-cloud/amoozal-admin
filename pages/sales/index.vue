@@ -9,9 +9,15 @@
         <span :class="{ on: range === 'custom' }" @click="range = 'custom'">بازه‌ی دلخواه</span>
       </div>
       <div v-if="range === 'custom'" class="custom">
-        <input v-model="custom.from" type="date" />
-        <span>تا</span>
-        <input v-model="custom.to" type="date" />
+        <datePicker
+          v-model="custom.range"
+          color="#3AD4A7"
+          display-format="jD jMMMM jYYYY"
+          format="YYYY-MM-DD"
+          placeholder="انتخاب از تا (شمسی)"
+          range
+          type="date"
+        />
         <v-btn color="primary" depressed rounded small @click="applyCustom">نمایش</v-btn>
       </div>
       <v-menu left offset-y max-width="380">
@@ -292,6 +298,7 @@
 </template>
 
 <script>
+import datePicker from 'vue-persian-datetime-picker';
 import { SALES } from '~/api';
 import { jalaliDateTime, saveBlob } from '~/utils/form-builder';
 
@@ -301,10 +308,11 @@ function ymd(d) {
 }
 
 export default {
+  components: { datePicker },
   data: () => ({
     tab: 'summary',
     range: '30',
-    custom: { from: '', to: '' },
+    custom: { range: [] },
     from: '',
     to: '',
     summary: null,
@@ -455,9 +463,10 @@ export default {
       if (load) this.load();
     },
     applyCustom() {
-      if (!this.custom.from || !this.custom.to) return this.$toast.error('هر دو تاریخ را انتخاب کنید');
-      this.from = this.custom.from;
-      this.to = this.custom.to;
+      const r = this.custom.range || [];
+      if (r.length < 2) return this.$toast.error('روز شروع و پایان را در تقویم انتخاب کنید');
+      this.from = r[0];
+      this.to = r[r.length - 1];
       this.load();
     },
     setTab(key) {
@@ -626,10 +635,10 @@ export default {
   align-items: center;
   gap: 6px;
 }
-.custom input {
+.custom ::v-deep .vpd-input-group input {
   background: #fff;
   border-radius: 10px;
-  padding: 4px 8px;
+  min-width: 230px;
 }
 .bell {
   margin-right: auto;
