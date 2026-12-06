@@ -73,4 +73,5 @@ export const FORM_FILE = (id, path) => `/admin/form/${id}/file?path=${encodeURIC
 export const STAFF = (payload = '') => `/admin/staff/${payload}`;
 export const SALES = (path = '') => `/admin/dashboard/sales/${path}`;
 export const MARKETING = (path = '') => `/admin/dashboard/marketing/${path}`;
+export const DIDAR_PIPELINES = () => `/admin/didar/pipelines`;
 export const UTM_LINK = (payload = '') => `/admin/utm-link/${payload}`;

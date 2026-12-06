@@ -58,6 +58,27 @@
     <v-col cols="12" md="5">
       <FormPayment :form="form" class="mb-4" />
 
+      <v-card class="rounded-xl pa-4 mb-4" color="grey lighten-4" flat>
+        <div class="font-weight-bold mb-2">
+          <v-icon color="primary" small>mdi-account-arrow-right</v-icon>
+          فانل دیدار
+        </div>
+        <v-select
+          v-model="didarPipeline"
+          :items="didarItems"
+          :loading="didarLoading"
+          background-color="white"
+          dense
+          hide-details
+          item-text="title"
+          item-value="id"
+          outlined
+        />
+        <div class="caption grey--text mt-2">
+          {{ didarNote || 'هر پاسخ این فرم خودکار در این فانل دیدار، به‌عنوان معامله‌ی جدید ثبت می‌شود.' }}
+        </div>
+      </v-card>
+
       <v-card class="rounded-xl pa-4" color="grey lighten-4" flat>
         <div class="font-weight-bold mb-2">
           <v-icon color="primary" small>mdi-shield-check</v-icon>
@@ -88,13 +109,41 @@ import datePicker from 'vue-persian-datetime-picker';
 import FormImageUpload from './FormImageUpload';
 import FormPayment from './FormPayment';
 import { FORM_PUBLIC_BASE } from '~/utils/form-builder';
+import { DIDAR_PIPELINES } from '~/api';
 
 export default {
   components: { datePicker, FormImageUpload, FormPayment },
   props: {
     form: { type: Object, required: true }
   },
+  data: () => ({ didarPipelines: [], didarLoading: false, didarNote: '' }),
+  async mounted() {
+    this.didarLoading = true;
+    try {
+      const { data } = await this.$axios.$get(DIDAR_PIPELINES());
+      this.didarPipelines = data.pipelines || [];
+      if (!data.configured) this.didarNote = 'اتصال دیدار روی این سرور تنظیم نشده است.';
+      else if (data.error) this.didarNote = data.error;
+    } catch (e) {
+      this.didarNote = 'فهرست فانل‌های دیدار خوانده نشد.';
+    } finally {
+      this.didarLoading = false;
+    }
+  },
   computed: {
+    didarItems() {
+      return [{ id: '', title: 'به دیدار فرستاده نشود' }, ...this.didarPipelines];
+    },
+    didarPipeline: {
+      get() {
+        const d = this.f.settings && this.f.settings.didar;
+        if (d && 'pipeline_id' in d) return d.pipeline_id || '';
+        return this.f.didar_pipeline_id || '';
+      },
+      set(value) {
+        this.$set(this.f, 'settings', { ...(this.f.settings || {}), didar: { pipeline_id: value || null } });
+      }
+    },
     f() {
       return this.form; // فرم‌ساز مستقیم روی همین شیء کار می‌کند
     },

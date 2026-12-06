@@ -264,7 +264,8 @@ export default {
         cover_image: data.cover_image,
         cover_image_url: data.cover_image_url,
         status: data.status,
-        settings: data.settings || {},
+        settings: Array.isArray(data.settings) ? {} : data.settings || {},
+        didar_pipeline_id: data.didar_pipeline_id || '',
         payment: {
           enabled: false,
           price: null,
