@@ -53,7 +53,8 @@
 - برگشت live: `git reset --hard <commit قبلی>` (+ rollback migration در صورت نیاز).
 - migration معلق روی live (۲۰۲۶-۱۲-۰۴): `2026_10_19_021326_make_intro_video_arvan_uuid_nullable_in_courses_table` (فقط DROP NOT NULL، بی‌خطر؛ با اولین migrate اجرا می‌شود). روی staging: `2026_10_25_041916_create_auto_video_uploads_table`.
 - `composer.lock` در git است؛ vendor روی سرور (در git نیست). اگر composer.lock عوض شد، `composer install --no-dev` لازم است.
-- بررسی‌نشده: صف‌های supervisor (اگر worker به این پوشه‌ها وصل است، بعد از تغییر کد باید restart شود).
+- **زمان‌بند (بررسی شد ۲۰۲۶-۱۲-۰۶):** `/etc/cron.d/com_amoozal_api` هر دقیقه `schedule:run` را **فقط روی پوشه‌ی live** اجرا می‌کند (لاگ: `web-server/storage/logs/scheduler.log`). staging زمان‌بند ندارد.
+- صف‌های supervisor (`/etc/supervisor/conf.d/com.amoozal.api*.conf`، کاربر root): سه `queue:work` روی پوشه‌ی live با `--max-time=3600` (هر ساعت خودشان با کد جدید بالا می‌آیند).
 
 ## روش انتشار پنل ادمین (amoozal-admin) — از ۲۰۲۶-۱۲-۰۴
 - Nuxt با `ssr:false` و `target:'static'`؛ nginx فقط پوشه‌ی `dist` را سرو می‌کند. کلید فقط‌خواندنی: `/root/.ssh/amoozal_admin_deploy`، host alias `github-amoozal-admin`.
