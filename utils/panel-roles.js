@@ -20,7 +20,7 @@ export function panelRole(user) {
 
 // صفحه‌هایی که فروش و مارکتینگ می‌بینند (بقیه را سرور هم نمی‌دهد)
 export const ROLE_PAGES = {
-  sales: [{ title: 'پنل فروش', path: '/panel', icon: 'mdi-chart-box' }],
+  sales: [{ title: 'داشبورد فروش', path: '/sales', icon: 'mdi-chart-box' }],
   marketing: [{ title: 'پنل مارکتینگ', path: '/panel', icon: 'mdi-chart-box' }]
 };
 

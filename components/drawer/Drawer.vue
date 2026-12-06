@@ -63,6 +63,7 @@ export default {
     miniDrawer: false,
     allLists: [
       { title: 'داشبورد', path: '/', icon: 'mdi-view-dashboard', name: 'dashboard' },
+      { title: 'داشبورد فروش', path: '/sales', icon: 'mdi-chart-box', name: 'sales' },
       { title: 'دسته‌بندی', path: '/category', icon: 'mdi-shape', name: 'category' },
       {
         title: 'محتوای سایت',
