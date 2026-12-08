@@ -71,6 +71,9 @@ export const FORM_SUBMISSION_STATS = (id) => `/admin/form/${id}/submission/stats
 export const FORM_SUBMISSION_EXPORT = (id) => `/admin/form/${id}/submission/export`;
 export const FORM_FILE = (id, path) => `/admin/form/${id}/file?path=${encodeURIComponent(path)}`;
 export const STAFF = (payload = '') => `/admin/staff/${payload}`;
+export const IN_PERSON = (payload = '') => `/admin/in-person/${payload}`;
+export const IN_PERSON_MEDIA = () => '/admin/in-person/media';
+export const IN_PERSON_LOCATION = (payload = '') => `/admin/in-person-location/${payload}`;
 export const SALES = (path = '') => `/admin/dashboard/sales/${path}`;
 export const MARKETING = (path = '') => `/admin/dashboard/marketing/${path}`;
 export const DIDAR_PIPELINES = () => `/admin/didar/pipelines`;

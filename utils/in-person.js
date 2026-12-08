@@ -1,0 +1,58 @@
+// کلاس‌ها و کارگاه‌های حضوری
+export const KINDS = [
+  { value: 'workshop', text: 'کارگاه' },
+  { value: 'term', text: 'دوره‌ی حضوری (ترمیک)' },
+  { value: 'mini', text: 'مینی‌مستر' },
+  { value: 'talk', text: 'نشست' }
+];
+export const MODES = [
+  { value: 'auto', text: 'خودکار (از روی تاریخ و ظرفیت)' },
+  { value: 'pre', text: 'پیش‌ثبت‌نام' },
+  { value: 'early', text: 'ثبت‌نام زودهنگام' },
+  { value: 'open', text: 'ثبت‌نام باز' },
+  { value: 'closed', text: 'ثبت‌نام بسته' },
+  { value: 'done', text: 'برگزار شد (آرشیو)' }
+];
+export const STATE_COLORS = {
+  open: 'success',
+  few: 'orange',
+  early: 'teal',
+  pre: 'pink',
+  full: 'grey darken-1',
+  closed: 'grey',
+  running: 'indigo',
+  done: 'grey lighten-1'
+};
+export const kindText = (v) => (KINDS.find((k) => k.value === v) || {}).text || v;
+export const emptyClass = () => ({
+  title: '',
+  title_en: '',
+  slug: '',
+  kind: 'workshop',
+  format: 'in_person',
+  published: false,
+  registration_mode: 'auto',
+  start_label: '',
+  duration_text: '',
+  summary: '',
+  cover_image: '',
+  card_image: '',
+  intro_video: '',
+  location_id: null,
+  location_text: '',
+  map_url: '',
+  capacity: null,
+  seats_taken_manual: 0,
+  registration_deadline: null,
+  form_id: null,
+  consult_form_id: null,
+  register_url: '',
+  price_text: '',
+  teachers: [],
+  content: { about: '', for_whom: [], outcomes: [], features: [], syllabus: [], faq: [] },
+  gallery: [],
+  testimonials: [],
+  seo: { title: '', description: '' },
+  sort: 0,
+  sessions: []
+});

@@ -4,6 +4,7 @@ const onStaging = typeof window !== 'undefined' && window.location.host.startsWi
 export const FORM_PUBLIC_BASE = onStaging ? 'https://staging.amoozal.com/form/' : 'https://amoozal.com/form/';
 
 export const publicFormUrl = (slug) => FORM_PUBLIC_BASE + slug;
+export const SITE_BASE = onStaging ? 'https://staging.amoozal.com' : 'https://amoozal.com';
 
 /** ذخیره‌ی فایلی که با axios (responseType: blob) گرفته شده */
 export function saveBlob(blob, filename) {
