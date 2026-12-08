@@ -48,7 +48,12 @@
     <div class="period">{{ periodText }}</div>
 
     <div class="tabs">
-      <span v-for="t in tabs" :key="t.key" :class="{ on: tab === t.key }" @click="setTab(t.key)">{{ t.text }}</span>
+      <span v-for="t in tabs" :key="t.key" :class="{ on: tab === t.key }" @click="setTab(t.key)"
+        >{{ t.text
+        }}<i v-if="t.key === 'products' && newLeads && tab !== 'products'" class="tbadge">{{
+          faNum(newLeads)
+        }}</i></span
+      >
     </div>
 
     <!-- خلاصه -->
@@ -157,6 +162,16 @@
       </template>
     </div>
 
+    <!-- لیدها بر اساس محصول -->
+    <ProductLeads
+      v-else-if="tab === 'products'"
+      :from="from"
+      :to="to"
+      :initial-code="$route.query.product || null"
+      @select="onProductSelect"
+      @loaded="newLeads = 0"
+    />
+
     <!-- لیست‌ها -->
     <div v-else class="card">
       <div class="filters">
@@ -169,6 +184,20 @@
             hide-details
             outlined
             label="وضعیت"
+            @change="reload"
+          />
+          <v-autocomplete
+            v-model="filter.product"
+            :items="catalog"
+            class="pfilter"
+            clearable
+            dense
+            hide-details
+            item-text="title"
+            item-value="code"
+            label="محصول (دوره، کارگاه، …)"
+            no-data-text="پیدا نشد"
+            outlined
             @change="reload"
           />
         </template>
@@ -264,6 +293,9 @@
         <template #[`item.status_label`]="{ item }">
           <span :class="['chip', 's-' + (item.status || 'none')]">{{ item.status_label }}</span>
         </template>
+        <template #[`item.source`]="{ item }">
+          <span class="grey--text text--darken-1">{{ item.source }}</span>
+        </template>
         <template #[`item.amount`]="{ item }">
           {{ item.amount ? money(item.amount) : '' }}
         </template>
@@ -299,6 +331,7 @@
 
 <script>
 import datePicker from 'vue-persian-datetime-picker';
+import ProductLeads, { SEEN_KEY } from '~/components/sales/ProductLeads';
 import { SALES } from '~/api';
 import { jalaliDateTime, saveBlob } from '~/utils/form-builder';
 
@@ -308,7 +341,7 @@ function ymd(d) {
 }
 
 export default {
-  components: { datePicker },
+  components: { datePicker, ProductLeads },
   data: () => ({
     tab: 'summary',
     range: '30',
@@ -318,11 +351,14 @@ export default {
     summary: null,
     list: { items: [], meta: {} },
     page: 1,
-    filter: { kind: null, status: null, gateway: null, mode: 'expire', q: '', title: '' },
+    filter: { kind: null, status: null, gateway: null, mode: 'expire', q: '', title: '', product: null },
+    catalog: [],
+    newLeads: 0,
     loading: { summary: false, list: false, export: false },
     tabs: [
       { key: 'summary', text: 'خلاصه' },
-      { key: 'leads', text: 'لیدها' },
+      { key: 'products', text: 'لیدها بر اساس محصول' },
+      { key: 'leads', text: 'همه‌ی لیدها' },
       { key: 'purchases', text: 'خریدهای موفق' },
       { key: 'followup', text: 'پیگیری' }
     ],
@@ -387,6 +423,7 @@ export default {
           h('موضوع', 'title'),
           h('وضعیت', 'status_label'),
           h('مبلغ (تومان)', 'amount'),
+          h('منبع', 'source'),
           h('زمان', 'at')
         ];
       }
@@ -441,6 +478,7 @@ export default {
     if (q.tab && this.tabs.some((t) => t.key === q.tab)) this.tab = q.tab;
     this.setRange(this.range, false);
     this.load();
+    this.fetchProductsMeta();
   },
   methods: {
     setRange(key, load = true) {
@@ -472,7 +510,7 @@ export default {
     setTab(key) {
       if (this.tab === key) return;
       this.tab = key;
-      this.filter = { kind: null, status: null, gateway: null, mode: 'expire', q: '', title: '' };
+      this.filter = { kind: null, status: null, gateway: null, mode: 'expire', q: '', title: '', product: null };
       this.$router.replace({ query: key === 'summary' ? {} : { tab: key } });
       this.load();
     },
@@ -483,7 +521,25 @@ export default {
     },
     load() {
       if (this.tab === 'summary') this.fetchSummary();
-      else this.reload();
+      else if (this.tab !== 'products') this.reload();
+    },
+    onProductSelect(code) {
+      this.$router.replace({ query: { tab: 'products', product: code } });
+    },
+    // کاتالوگ برای فیلتر محصول + تعداد لید جدید از آخرین بازدید تب «بر اساس محصول»
+    async fetchProductsMeta() {
+      try {
+        const since = process.browser ? localStorage.getItem(SEEN_KEY) : null;
+        const d = (
+          await this.$axios.$get(SALES('products'), {
+            params: { from: this.from, to: this.to, since: since || undefined }
+          })
+        ).data;
+        this.catalog = [...d.products, ...d.catalog].filter(
+          (p, i, all) => all.findIndex((x) => x.code === p.code) === i
+        );
+        if (since && this.tab !== 'products') this.newLeads = d.products.reduce((s, p) => s + p.new, 0);
+      } catch (e) {}
     },
     reload() {
       this.page = 1;
@@ -492,7 +548,12 @@ export default {
     params(extra = {}) {
       const p = { from: this.from, to: this.to, q: this.filter.q || undefined, ...extra };
       if (this.tab === 'leads')
-        Object.assign(p, { kind: this.filter.kind, status: this.filter.status, title: this.filter.title || undefined });
+        Object.assign(p, {
+          kind: this.filter.kind,
+          status: this.filter.status,
+          title: this.filter.title || undefined,
+          product: this.filter.product || undefined
+        });
       if (this.tab === 'purchases') Object.assign(p, { kind: this.filter.kind, gateway: this.filter.gateway });
       if (this.tab === 'followup') {
         p.mode = this.filter.mode;
@@ -658,6 +719,18 @@ export default {
 .tabs span {
   border-radius: 0;
   padding: 10px 16px;
+}
+.tabs .tbadge {
+  font-style: normal;
+  background: #e04848;
+  color: #fff;
+  border-radius: 20px;
+  font-size: 10px;
+  padding: 1px 7px;
+  margin-right: 6px;
+}
+.filters .v-select.pfilter {
+  max-width: 280px;
 }
 .tabs span.on {
   color: #111;

@@ -122,7 +122,7 @@ export default {
       { text: 'لینک', value: 'label' },
       { text: 'منبع / نوع / کمپین', value: 'source' },
       { text: 'پاسخ فرم', value: 'form_leads' },
-      { text: 'تلاش خرید', value: 'invoices' },
+      { text: 'خرید ناموفق', value: 'invoices' },
       { text: 'ساخته شده', value: 'created_at' },
       { text: '', value: 'actions', align: 'end' }
     ]

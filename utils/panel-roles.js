@@ -23,6 +23,7 @@ export const ROLE_PAGES = {
   sales: [{ title: 'داشبورد فروش', path: '/sales', icon: 'mdi-chart-box' }],
   marketing: [
     { title: 'داشبورد مارکتینگ', path: '/marketing', icon: 'mdi-chart-donut' },
+    { title: 'گزارش محصول', path: '/marketing/products', icon: 'mdi-package-variant-closed' },
     { title: 'لینک‌ساز utm', path: '/utm', icon: 'mdi-link-variant' }
   ]
 };

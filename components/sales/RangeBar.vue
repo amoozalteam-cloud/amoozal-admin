@@ -37,7 +37,8 @@ export default {
       { key: 'yesterday', text: 'دیروز' },
       { key: '7', text: '۷ روز' },
       { key: '30', text: '۳۰ روز' },
-      { key: 'month', text: 'این ماه' }
+      { key: 'month', text: 'این ماه' },
+      { key: 'lastmonth', text: 'ماه قبل' }
     ]
   }),
   created() {
@@ -57,6 +58,15 @@ export default {
           new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: TZ, day: 'numeric' }).format(now).replace(/\D/g, '')
         );
         from = new Date(now - (jd - 1) * day);
+      }
+      if (key === 'lastmonth') {
+        // روز آخر ماه شمسی قبل، و برگشت تا روز اول همان ماه
+        const jday = (d) =>
+          Number(
+            new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: TZ, day: 'numeric' }).format(d).replace(/\D/g, '')
+          );
+        to = new Date(now - jday(now) * day);
+        from = new Date(to - (jday(to) - 1) * day);
       }
       this.range = key;
       this.$emit('change', { from: ymd(from), to: ymd(to) });

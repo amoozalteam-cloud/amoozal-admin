@@ -15,9 +15,9 @@
           <div class="sub">فرم {{ fa(d.totals.form_leads) }} · خرید ناموفق {{ fa(d.totals.purchase_leads) }}</div>
         </div>
         <div class="kpi dark">
-          <small>خرید موفق</small>
-          <b>{{ fa(d.totals.purchases) }}</b>
-          <div class="sub">دوره، پکیج و فرم‌ها</div>
+          <small>درخواست از فرم‌ها</small>
+          <b>{{ fa(d.totals.form_leads) }}</b>
+          <div class="sub">پیش‌ثبت‌نام، ثبت‌نام و مشاوره</div>
         </div>
         <div class="kpi">
           <small>لید با منبع مشخص (utm)</small>
@@ -39,7 +39,6 @@
               <th>منبع</th>
               <th>نوع</th>
               <th>لید</th>
-              <th>خرید</th>
               <th />
             </tr>
             <tr v-for="(r, i) in d.sources" :key="i">
@@ -48,9 +47,8 @@
               </td>
               <td class="grey--text">{{ r.medium || '—' }}</td>
               <td>{{ fa(r.leads) }}</td>
-              <td>{{ fa(r.purchases) }}</td>
               <td class="barcell">
-                <div class="bar"><u :style="{ width: pct(r.leads + r.purchases, maxSource) }" /></div>
+                <div class="bar"><u :style="{ width: pct(r.leads, maxSource) }" /></div>
               </td>
             </tr>
           </table>
@@ -64,7 +62,6 @@
               <th>کمپین</th>
               <th>منبع</th>
               <th>لید</th>
-              <th>خرید</th>
             </tr>
             <tr v-for="(r, i) in d.campaigns" :key="i">
               <td>
@@ -72,29 +69,26 @@
               </td>
               <td class="grey--text">{{ r.source }}</td>
               <td>{{ fa(r.leads) }}</td>
-              <td>{{ fa(r.purchases) }}</td>
             </tr>
           </table>
           <div v-if="!d.campaigns.length" class="empty">
-            هنوز لید یا خریدی با کمپین utm ثبت نشده. لینک‌ها را از
+            هنوز لیدی با کمپین utm ثبت نشده. لینک‌ها را از
             <nuxt-link to="/utm">لینک‌ساز utm</nuxt-link> بسازید.
           </div>
         </div>
 
         <div class="card">
-          <h3>لید و خرید بر اساس موضوع</h3>
+          <h3>لید بر اساس موضوع <span>جزئیات هر محصول در «گزارش محصول»</span></h3>
           <table>
             <tr>
               <th>موضوع</th>
               <th>لید</th>
-              <th>خرید</th>
             </tr>
             <tr v-for="(r, i) in d.topics" :key="i">
               <td>
                 <span :class="['chip', r.group]">{{ r.label }}</span> {{ r.title || '—' }}
               </td>
               <td>{{ fa(r.leads) }}</td>
-              <td>{{ fa(r.purchases) }}</td>
             </tr>
           </table>
           <div v-if="!d.topics.length" class="empty">داده‌ای در این بازه نیست</div>
@@ -126,7 +120,7 @@ export default {
       return this.d.totals.leads ? Math.round((this.d.totals.tracked_leads * 100) / this.d.totals.leads) : 0;
     },
     maxSource() {
-      return Math.max(1, ...this.d.sources.map((r) => r.leads + r.purchases));
+      return Math.max(1, ...this.d.sources.map((r) => r.leads));
     },
     periodText() {
       if (!this.from) return '';

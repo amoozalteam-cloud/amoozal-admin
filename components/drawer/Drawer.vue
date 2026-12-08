@@ -65,6 +65,12 @@ export default {
       { title: 'داشبورد', path: '/', icon: 'mdi-view-dashboard', name: 'dashboard' },
       { title: 'داشبورد فروش', path: '/sales', icon: 'mdi-chart-box', name: 'sales' },
       { title: 'داشبورد مارکتینگ', path: '/marketing', icon: 'mdi-chart-donut', name: 'marketing' },
+      {
+        title: 'گزارش محصول',
+        path: '/marketing/products',
+        icon: 'mdi-package-variant-closed',
+        name: 'marketing-products'
+      },
       { title: 'لینک‌ساز utm', path: '/utm', icon: 'mdi-link-variant', name: 'utm' },
       { title: 'دسته‌بندی', path: '/category', icon: 'mdi-shape', name: 'category' },
       {
