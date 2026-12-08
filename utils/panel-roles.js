@@ -1,8 +1,8 @@
 // سطح‌های پنل (admin_profiles.role). /auth/me برای ادمین کامل «ADMIN-PROFILE» برمی‌گرداند.
 export const ROLES = [
   { value: 'administrator', text: 'ادمین کامل', hint: 'همه‌ی بخش‌ها، ویرایش و تنظیمات، تعریف کاربر' },
-  { value: 'sales', text: 'فروش', hint: 'داشبورد فروش، لیدها با شماره، خریدها، خروجی اکسل — بدون ویرایش' },
-  { value: 'marketing', text: 'مارکتینگ', hint: 'آمار لید و فروش، منبع‌ها و لینک utm — بدون شماره و بدون اکسل' }
+  { value: 'sales', text: 'فروش', hint: 'داشبورد فروش، لیدها با شماره، خریدها — بدون ویرایش و بدون اکسل' },
+  { value: 'marketing', text: 'مارکتینگ', hint: 'آمار لید، منبع‌ها و لینک utm — بدون عدد فروش، بدون شماره و بدون اکسل' }
 ];
 
 export function roleText(value) {
@@ -27,6 +27,9 @@ export const ROLE_PAGES = {
     { title: 'لینک‌ساز utm', path: '/utm', icon: 'mdi-link-variant' }
   ]
 };
+
+// آخرین بازدید «گزارش محصول» مارکتینگ (برای نشان «لید جدید»)
+export const MK_SEEN_KEY = 'amz_mk_products_seen';
 
 export function roleAllows(role, path) {
   if (role === 'administrator') return true;

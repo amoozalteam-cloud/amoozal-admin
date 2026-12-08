@@ -111,6 +111,7 @@
       <h3>
         همه‌ی محصولات در این بازه
         <span>روی هر ردیف بزنید تا جزئیاتش بالا بیاید · مرتب‌سازی با کلیک روی ستون</span>
+        <span v-if="since">· «جدید» = از آخرین باری که این صفحه را باز کرده‌اید</span>
       </h3>
       <div class="filters">
         <span :class="{ on: !kind }" @click="kind = null">همه ({{ fa(table.products.length) }})</span>
@@ -133,12 +134,13 @@
           <tr
             v-for="r in rows"
             :key="r.code"
-            :class="{ on: r.code === code }"
+            :class="{ on: r.code === code, fresh: r.new }"
             class="click"
             @click="selectProduct(r.code, true)"
           >
             <td>
               <b>{{ r.title }}</b>
+              <span v-if="r.new" class="nchip">{{ fa(r.new) }} جدید</span>
             </td>
             <td>
               <span :class="['chip', 'k-' + r.kind]">{{ r.kind_label }}</span>
@@ -161,6 +163,7 @@
 <script>
 import RangeBar from '~/components/sales/RangeBar';
 import { MARKETING } from '~/api';
+import { MK_SEEN_KEY } from '~/utils/panel-roles';
 
 const norm = (s) =>
   String(s || '')
@@ -175,6 +178,7 @@ export default {
   data: () => ({
     from: '',
     to: '',
+    since: null,
     code: null,
     kind: null,
     table: null,
@@ -257,6 +261,11 @@ export default {
   },
   created() {
     if (this.$route.query.code) this.code = String(this.$route.query.code);
+    if (process.browser) {
+      this.since = localStorage.getItem(MK_SEEN_KEY);
+      localStorage.setItem(MK_SEEN_KEY, new Date().toISOString());
+      this.$nuxt.$emit('mk-products-seen');
+    }
   },
   methods: {
     onRange({ from, to }) {
@@ -285,7 +294,9 @@ export default {
     async fetchTable() {
       this.loading.table = true;
       try {
-        this.table = (await this.$axios.$get(MARKETING('products'), { params: this.params() })).data;
+        this.table = (
+          await this.$axios.$get(MARKETING('products'), { params: this.params({ since: this.since || undefined }) })
+        ).data;
       } catch (e) {
         this.$toast.error('خطا در دریافت اطلاعات');
       }
@@ -583,6 +594,18 @@ tr.click {
 }
 tr.click:hover td {
   background: #fafafa;
+}
+tr.fresh td {
+  background: #f6fcfa;
+}
+.nchip {
+  background: #e04848;
+  color: #fff;
+  border-radius: 20px;
+  font-size: 10px;
+  padding: 1px 7px;
+  margin-right: 6px;
+  white-space: nowrap;
 }
 tr.on td {
   background: #effbf7 !important;

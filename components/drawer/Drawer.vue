@@ -55,12 +55,15 @@
 <script>
 import DrawerGroup from '~/components/drawer/DrawerGroup';
 import DrawerListItem from '~/components/drawer/DrawerListItem';
-import { panelRole, ROLE_PAGES } from '~/utils/panel-roles';
+import { panelRole, ROLE_PAGES, MK_SEEN_KEY } from '~/utils/panel-roles';
+import { MARKETING } from '~/api';
 
 export default {
   components: { DrawerListItem, DrawerGroup },
   data: () => ({
     miniDrawer: false,
+    mkNew: 0,
+    mkTimer: null,
     allLists: [
       { title: 'داشبورد', path: '/', icon: 'mdi-view-dashboard', name: 'dashboard' },
       { title: 'داشبورد فروش', path: '/sales', icon: 'mdi-chart-box', name: 'sales' },
@@ -122,7 +125,7 @@ export default {
     lists() {
       const role = panelRole(this.$auth.user);
       if (role === 'administrator') return this.allLists;
-      return ROLE_PAGES[role] || [];
+      return (ROLE_PAGES[role] || []).map((p) => (p.path === '/marketing/products' ? { ...p, badge: this.mkNew } : p));
     },
     showParent() {
       return (children) => {
@@ -144,6 +147,30 @@ export default {
         const route = this.lists.find((item) => item.name === paths[1]);
         if (route) route.active = true;
       }
+    }
+  },
+  mounted() {
+    // مارکتینگ: تعداد لید جدید از آخرین بازدید «گزارش محصول» (هر ۲ دقیقه)
+    if (panelRole(this.$auth.user) !== 'marketing') return;
+    this.fetchMkNew();
+    this.mkTimer = setInterval(this.fetchMkNew, 120000);
+    this.$nuxt.$on('mk-products-seen', this.onMkSeen);
+  },
+  beforeDestroy() {
+    clearInterval(this.mkTimer);
+    this.$nuxt.$off('mk-products-seen', this.onMkSeen);
+  },
+  methods: {
+    onMkSeen() {
+      this.mkNew = 0;
+    },
+    async fetchMkNew() {
+      if (this.$route.path.startsWith('/marketing/products')) return;
+      const since = localStorage.getItem(MK_SEEN_KEY);
+      if (!since) return;
+      try {
+        this.mkNew = (await this.$axios.$get(MARKETING('new-leads'), { params: { since } })).data.count;
+      } catch (e) {}
     }
   },
   created() {

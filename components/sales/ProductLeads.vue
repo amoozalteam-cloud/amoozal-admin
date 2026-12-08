@@ -67,7 +67,7 @@
           <v-btn :loading="loading.mobiles" depressed outlined rounded small @click="copyMobiles">
             <v-icon small>mdi-content-copy</v-icon> کپی همه‌ی شماره‌ها
           </v-btn>
-          <v-btn :loading="loading.export" color="primary" depressed rounded small @click="exportExcel">
+          <v-btn v-if="isAdmin" :loading="loading.export" color="primary" depressed rounded small @click="exportExcel">
             <v-icon small>mdi-download</v-icon> اکسل همین لیست
           </v-btn>
         </div>
@@ -177,6 +177,7 @@
 <script>
 // پنل فروش: لیدهای هر محصول (کارگاه، دوره‌ی حضوری، دوره‌ی آنلاین، …) — فقط مشاهده
 import { SALES } from '~/api';
+import { panelRole } from '~/utils/panel-roles';
 import { jalaliDateTime, saveBlob } from '~/utils/form-builder';
 
 export const SEEN_KEY = 'amz_sales_products_seen';
@@ -228,6 +229,9 @@ export default {
     ]
   }),
   computed: {
+    isAdmin() {
+      return panelRole(this.$auth.user) === 'administrator';
+    },
     kindList() {
       const used = new Set(this.products.map((p) => p.kind));
       return Object.keys(this.kinds)

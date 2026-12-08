@@ -255,7 +255,7 @@
         <v-spacer />
         <span class="lock"><v-icon x-small>mdi-lock</v-icon> فقط مشاهده</span>
         <v-btn
-          v-if="tab !== 'followup'"
+          v-if="isAdmin && tab !== 'followup'"
           :loading="loading.export"
           color="primary"
           depressed
@@ -333,6 +333,7 @@
 import datePicker from 'vue-persian-datetime-picker';
 import ProductLeads, { SEEN_KEY } from '~/components/sales/ProductLeads';
 import { SALES } from '~/api';
+import { panelRole } from '~/utils/panel-roles';
 import { jalaliDateTime, saveBlob } from '~/utils/form-builder';
 
 const TZ = 'Asia/Tehran';
@@ -399,6 +400,10 @@ export default {
     ]
   }),
   computed: {
+    // خروجی اکسل فقط برای ادمین کامل (خواسته‌ی ۲۰۲۶-۱۲-۰۸)
+    isAdmin() {
+      return panelRole(this.$auth.user) === 'administrator';
+    },
     feed() {
       return this.$store.state.salesFeed.items;
     },
