@@ -292,7 +292,15 @@
           <v-tab-item>
             <v-card class="rounded-xl pa-4 mb-4" flat>
               <v-textarea v-model="model.content.about" auto-grow label="درباره‌ی این کلاس" outlined rows="4" />
-              <ListEditor v-model="model.content.for_whom" class="mb-6" label="برای چه کسانی مناسب است؟" />
+              <ListEditor
+                v-model="model.content.for_whom"
+                :fields="[
+                  { key: 'text', label: 'متن' },
+                  { key: 'image', label: 'آدرس عکس (اختیاری)' }
+                ]"
+                class="mb-6"
+                label="برای چه کسانی مناسب است؟"
+              />
               <ListEditor v-model="model.content.outcomes" class="mb-6" label="دستاوردها (در پایان این کلاس…)" />
               <ListEditor
                 v-model="model.content.syllabus"
@@ -302,7 +310,7 @@
               />
               <ListEditor
                 v-model="model.content.features"
-                :fields="pair('عنوان', 'توضیح')"
+                :fields="[...pair('عنوان', 'توضیح'), { key: 'image', label: 'آدرس آیکون/عکس (اختیاری)' }]"
                 class="mb-6"
                 label="امکانات (گواهی، عکاسی، …)"
               />
@@ -503,6 +511,10 @@ export default {
       const m = Object.assign(emptyClass(), d);
       m.content = Object.assign(emptyClass().content, d.content || {});
       m.seo = Object.assign({ title: '', description: '' }, d.seo || {});
+      // «برای چه کسانی»: متن ساده یا {text, image} ← در ویرایشگر همیشه {text, image}
+      m.content.for_whom = (m.content.for_whom || []).map((x) =>
+        typeof x === 'string' ? { text: x, image: '' } : { text: x.text || '', image: x.image || '' }
+      );
       ['teachers', 'gallery', 'testimonials', 'sessions'].forEach((k) => (m[k] = m[k] || []));
       return m;
     },
@@ -549,6 +561,12 @@ export default {
           'wp_slug'
         ].forEach((k) => delete body[k]);
         body.sessions = this.model.sessions.filter((s) => s.date);
+        body.content = {
+          ...this.model.content,
+          for_whom: this.model.content.for_whom
+            .filter((x) => (x.text || '').trim())
+            .map((x) => (x.image ? { text: x.text, image: x.image } : x.text))
+        };
         if (body.capacity === '') body.capacity = null;
         const { data } = await this.$axios.$put(IN_PERSON(this.model.id), body);
         this.model = this.normalize(data);
