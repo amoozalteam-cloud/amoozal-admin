@@ -60,7 +60,7 @@
 - Nuxt با `ssr:false` و `target:'static'`؛ nginx فقط پوشه‌ی `dist` را سرو می‌کند. کلید فقط‌خواندنی: `/root/.ssh/amoozal_admin_deploy`، host alias `github-amoozal-admin`.
 - **live:** `/srv/www/com.amoozal.admin` (admin.amoozal.ir)، شاخه `main`. **staging:** `/srv/www/com.amoozal-staging.admin` (staging-admin.amoozal.com). هر دو git متصل به GitHub؛ git قدیمی در `.git-gitlab-old`. بکاپ staging قدیمی: `/root/backup-staging-admin-20261204.tgz`.
 - `plugins/dynamic-domain.js`: روی `staging-admin.*` به `https://staging-api.amoozal.com` وصل می‌شود (دیتابیس staging)؛ بقیه به `api.amoozal.ir`. چون این تصمیم در مرورگر گرفته می‌شود، **همان dist برای هر دو کار می‌کند**.
-- ورود در staging: پیامک نمی‌آید؛ کد = سال+ماه میلادی (مثلاً دسامبر ۲۰۲۶ ← `2612`).
+- ورود در staging: پیامک نمی‌آید؛ کد = مقدار مخفی `STAGING_OTP_CODE` در `.env` سرور staging-api (از ۲۰۲۶-۱۲-۰۹، `app/Support/TestOtp.php`؛ قبلاً سال+ماه میلادی بود). اگر تنظیم نشده باشد کسی وارد نمی‌شود. فقط local/testing هنوز سال+ماه است.
 - staging: `git fetch && git reset --hard origin/<شاخه>` ← `NODE_OPTIONS=--openssl-legacy-provider npx nuxt generate` (حدود ۳-۵ دقیقه، لاگ در `/root/staging-admin-build.log`).
 - production (پیشنهاد، هنوز اجرا نشده): بعد از تأیید و merge به `main`، در پوشه live: `git pull --ff-only`، بعد `dist` فعلی ← `dist-prev` و `dist` ساخته‌شده‌ی staging (روی همان commit) کپی شود. برگشت: جابه‌جایی `dist-prev`.
 - ⚠️ `dist/` در git ثبت شده (۱۴۷ فایل). برداشتن آن از git باید با احتیاط باشد (pull روی live فایل‌های dist را پاک می‌کند) → اول `dist` را از روند pull جدا کن.
@@ -101,9 +101,10 @@
 6. مرتب‌سازی دیسک و بکاپ‌های قدیمی.
 7. فایل `com.amoozal.backup` در `sites-enabled` با سایت اصلی تداخل `server_name` دارد.
 8. پوشه‌های بکاپ build قدیمی (`.nuxt.backup-*`، `.nuxt.before-*`، `.nuxt.after-*`) و `nohup.out` اشتباهی در مخزن `amoozal-site` ثبت شده‌اند → حذف و اضافه به `.gitignore`.
-9. **staging-admin و staging-api عمومی‌اند** و کد ورود staging قابل حدس است (`APP_ENV=staging` ← کد = سال‌ماه میلادی، مثلاً `2612`؛ پیامک فرستاده نمی‌شود) در حالی که دیتابیس staging کپی داده‌ی واقعی است → محدود کردن staging با رمز (basic auth در nginx) یا IP.
+9. **(کد ورود staging از ۲۰۲۶-۱۲-۰۹ مخفی شد — `STAGING_OTP_CODE`؛ بقیه‌ی این بند باقی است)** **staging-admin و staging-api عمومی‌اند** و کد ورود staging قابل حدس است (`APP_ENV=staging` ← کد = سال‌ماه میلادی، مثلاً `2612`؛ پیامک فرستاده نمی‌شود) در حالی که دیتابیس staging کپی داده‌ی واقعی است → محدود کردن staging با رمز (basic auth در nginx) یا IP.
 11. نام کاربری و رمز درگاه بانک ملت در `web-server/config/gateway.php` به‌صورت متن ثابت است و در GitHub هم هست → به `.env` منتقل شود (و در صورت امکان رمز درگاه عوض شود).
 10. نام کاربری و رمز سرویس پیامک `linepayamak` به‌صورت متن در کد است (`web-server/app/Http/Controllers/V1/Auth/LoginController.php`، تابع `sendMessage`، استفاده نمی‌شود) و در GitHub هم هست → رمز آن سرویس عوض شود و از کد برداشته شود.
+12. **⚠️ مهم — روی سایت اصلی:** در `LoginController@send` برای کاربرانی که شماره‌ی خارج از ایران دارند (`inIran()` false) کد ورود همیشه ثابت `1404` است (با واتساپ فرستاده می‌شود) ← هر کسی شماره‌ی چنین کاربری را بداند می‌تواند وارد حسابش شود. باید کد تصادفی شود (پیدا شد ۲۰۲۶-۱۲-۰۹، هنوز درست نشده).
 
 ## فرم‌ساز آموزال (جایگزین پرسلاین) — برنامه از ۲۰۲۶-۱۲-۰۴
 - هدف: فرم‌های پیش‌ثبت‌نام/نظرسنجی داخل خود آموزال؛ هر کسی فرم را پر کند با موبایلش **کاربر سایت** هم می‌شود؛ اتصال به درگاه در صورت نیاز.
