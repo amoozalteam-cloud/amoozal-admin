@@ -8,6 +8,7 @@ export const KINDS = [
 export const MODES = [
   { value: 'auto', text: 'خودکار (از روی تاریخ و ظرفیت)' },
   { value: 'pre', text: 'پیش‌ثبت‌نام' },
+  { value: 'next', text: 'پیش‌ثبت‌نام دوره‌ی بعد (تاریخ هنوز معلوم نیست)' },
   { value: 'early', text: 'ثبت‌نام زودهنگام' },
   { value: 'open', text: 'ثبت‌نام باز' },
   { value: 'closed', text: 'ثبت‌نام بسته' },
@@ -18,6 +19,7 @@ export const STATE_COLORS = {
   few: 'orange',
   early: 'teal',
   pre: 'pink',
+  next: 'pink lighten-2',
   full: 'grey darken-1',
   closed: 'grey',
   running: 'indigo',

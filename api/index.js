@@ -73,6 +73,7 @@ export const FORM_FILE = (id, path) => `/admin/form/${id}/file?path=${encodeURIC
 export const STAFF = (payload = '') => `/admin/staff/${payload}`;
 export const IN_PERSON = (payload = '') => `/admin/in-person/${payload}`;
 export const IN_PERSON_MEDIA = () => '/admin/in-person/media';
+export const IN_PERSON_HUB = () => '/admin/in-person-hub';
 export const IN_PERSON_LOCATION = (payload = '') => `/admin/in-person-location/${payload}`;
 export const SALES = (path = '') => `/admin/dashboard/sales/${path}`;
 export const MARKETING = (path = '') => `/admin/dashboard/marketing/${path}`;

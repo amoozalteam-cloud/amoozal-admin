@@ -10,6 +10,9 @@
           <v-btn class="mr-2" depressed rounded @click="flag.locations = true">
             <v-icon small>mdi-map-marker-outline</v-icon><span class="mr-1">محل‌های برگزاری</span>
           </v-btn>
+          <v-btn class="mr-2" depressed rounded @click="flag.hub = true">
+            <v-icon small>mdi-play-box-multiple-outline</v-icon><span class="mr-1">ویدیوها و تنظیمات صفحه</span>
+          </v-btn>
           <v-btn :href="site + '/in-person'" class="mr-2" depressed rounded target="_blank" text>
             <v-icon small>mdi-open-in-new</v-icon><span class="mr-1">دیدن صفحه در سایت</span>
           </v-btn>
@@ -121,6 +124,7 @@
     </v-dialog>
 
     <LocationsDialog v-model="flag.locations" />
+    <HubDialog v-model="flag.hub" />
 
     <ConfirmDialog
       v-if="current"
@@ -136,14 +140,23 @@
 <script>
 import ConfirmDialog from '~/components/shared/ConfirmDialog';
 import LocationsDialog from '~/components/in-person/LocationsDialog';
+import HubDialog from '~/components/in-person/HubDialog';
 import { IN_PERSON } from '~/api';
 import { KINDS, STATE_COLORS } from '~/utils/in-person';
 import { SITE_BASE } from '~/utils/form-builder';
 
 export default {
-  components: { ConfirmDialog, LocationsDialog },
+  components: { ConfirmDialog, LocationsDialog, HubDialog },
   data: () => ({
-    flag: { loading: false, create: false, creating: false, locations: false, confirm: false, deleting: false },
+    flag: {
+      loading: false,
+      create: false,
+      creating: false,
+      locations: false,
+      hub: false,
+      confirm: false,
+      deleting: false
+    },
     items: [],
     search: '',
     current: null,
