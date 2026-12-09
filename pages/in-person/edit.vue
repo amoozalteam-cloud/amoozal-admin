@@ -236,6 +236,14 @@
                     </div>
                     <v-textarea v-model="t.bio" auto-grow dense label="معرفی کوتاه" outlined rows="2" />
                     <v-text-field v-model="t.instagram" class="latin" dense label="اینستاگرام (اختیاری)" outlined />
+                    <v-text-field
+                      v-model="t.brands"
+                      dense
+                      hint="با «،» جدا کنید؛ مثلاً: حبرات، هفته‌ی مد تهران"
+                      label="برندهای همکار (اختیاری)"
+                      outlined
+                      persistent-hint
+                    />
                   </v-col>
                 </v-row>
               </div>
@@ -272,6 +280,15 @@
                 label="فرم مشاوره (اختیاری)"
                 @picked="model.consult_form = $event"
               />
+              <v-text-field
+                v-model.number="model.content.price_before"
+                class="mt-6"
+                hint="اگر پر شود، کنار شهریه‌ی فعلی خط‌خورده نشان داده می‌شود (فقط وقتی بیشتر از شهریه باشد)."
+                label="قیمت قبل از تخفیف (تومان، اختیاری)"
+                outlined
+                persistent-hint
+                type="number"
+              />
             </v-card>
             <v-card class="rounded-xl pa-4 mb-4" flat>
               <h3 class="mb-1">وقتی فرم پرداخت ندارد</h3>
@@ -304,15 +321,40 @@
               <ListEditor v-model="model.content.outcomes" class="mb-6" label="دستاوردها (در پایان این کلاس…)" />
               <ListEditor
                 v-model="model.content.syllabus"
-                :fields="pair('عنوان بخش/جلسه', 'توضیح')"
+                :fields="[...pair('عنوان بخش/جلسه', 'توضیح'), { key: 'image', label: 'عکس (اختیاری)', type: 'image' }]"
                 class="mb-6"
                 label="سرفصل‌ها"
               />
               <ListEditor
                 v-model="model.content.features"
-                :fields="[...pair('عنوان', 'توضیح'), { key: 'image', label: 'آدرس آیکون/عکس (اختیاری)' }]"
+                :fields="[...pair('عنوان', 'توضیح'), { key: 'image', label: 'آیکون/عکس (اختیاری)', type: 'image' }]"
                 class="mb-6"
                 label="امکانات (گواهی، عکاسی، …)"
+              />
+              <ListEditor
+                v-model="model.content.includes"
+                class="mb-6"
+                label="شهریه شامل چه چیزهایی است؟ (مثلاً: پارچه و ابزار، گواهی، پذیرایی)"
+              />
+              <ListEditor
+                v-model="model.content.quotes"
+                :fields="[
+                  { key: 'name', label: 'نام هنرجو' },
+                  { key: 'text', label: 'متن نظر', type: 'textarea' },
+                  { key: 'role', label: 'عنوان (مثلاً طراح لباس، اختیاری)' },
+                  { key: 'photo', label: 'عکس (اختیاری)', type: 'image' }
+                ]"
+                class="mb-6"
+                label="نظر نوشتاری هنرجوها"
+              />
+              <ListEditor
+                v-model="model.content.partners"
+                :fields="[
+                  { key: 'name', label: 'نام همکار' },
+                  { key: 'logo', label: 'لوگو', type: 'image' }
+                ]"
+                class="mb-6"
+                label="همکاران (نوار «با همکاری»)"
               />
               <ListEditor
                 v-model="model.content.faq"

@@ -10,26 +10,40 @@
       <span class="ip-n ml-2">{{ i + 1 }}</span>
       <template v-if="fields">
         <div class="flex-grow-1">
-          <v-text-field
-            :value="item[fields[0].key]"
-            :label="fields[0].label"
-            dense
-            hide-details
-            outlined
-            class="mb-1"
-            @input="set(i, fields[0].key, $event)"
-          />
-          <v-textarea
-            v-if="fields[1]"
-            :value="item[fields[1].key]"
-            :label="fields[1].label"
-            auto-grow
-            dense
-            hide-details
-            outlined
-            rows="1"
-            @input="set(i, fields[1].key, $event)"
-          />
+          <template v-for="(f, fi) in fields">
+            <MediaInput
+              v-if="f.type === 'image'"
+              :key="f.key"
+              :value="item[f.key]"
+              :label="f.label"
+              class="mb-2"
+              @input="set(i, f.key, $event)"
+            />
+            <v-textarea
+              v-else-if="f.type === 'textarea' || (!f.type && fi === 1)"
+              :key="f.key"
+              :value="item[f.key]"
+              :label="f.label"
+              auto-grow
+              dense
+              hide-details
+              outlined
+              rows="1"
+              class="mb-1"
+              @input="set(i, f.key, $event)"
+            />
+            <v-text-field
+              v-else
+              :key="f.key"
+              :value="item[f.key]"
+              :label="f.label"
+              dense
+              hide-details
+              outlined
+              class="mb-1"
+              @input="set(i, f.key, $event)"
+            />
+          </template>
         </div>
       </template>
       <v-text-field v-else :value="item" dense hide-details outlined @input="set(i, null, $event)" />
@@ -45,7 +59,10 @@
 </template>
 
 <script>
+import MediaInput from '~/components/in-person/MediaInput';
+
 export default {
+  components: { MediaInput },
   props: {
     value: { type: Array, default: () => [] },
     label: { type: String, default: '' },
