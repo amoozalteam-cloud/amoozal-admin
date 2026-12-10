@@ -3,9 +3,58 @@
     <v-card class="rounded-xl">
       <v-card-title class="d-block">
         <h3>تنظیمات صفحه‌ی همه‌ی حضوری‌ها</h3>
-        <div class="caption grey--text">بخش «تجربه‌ی هنرجوها» و دکمه‌ی مشاوره‌ی رایگانِ صفحه‌ی ‎/in-person</div>
+        <div class="caption grey--text">
+          بنرهای بالا، بخش «تجربه‌ی هنرجوها» و دکمه‌ی مشاوره‌ی رایگانِ صفحه‌ی ‎/in-person
+        </div>
       </v-card-title>
       <v-card-text>
+        <div class="d-flex align-center mt-2 mb-2">
+          <strong>بنرهای بالای صفحه</strong>
+          <v-spacer />
+          <span class="caption grey--text">اولی بزرگ، دو تای بعدی کنارش؛ بیشتر از سه تا در اسلایدر می‌چرخند.</span>
+        </div>
+        <div v-for="(b, i) in model.banners" :key="'b' + i" class="ip-hub-row">
+          <div class="ip-hub-row__num">{{ i + 1 }}</div>
+          <div class="flex-grow-1">
+            <MediaInput v-model="b.image" :preview-url="b.image_url" label="عکس بنر (دسکتاپ)" />
+            <MediaInput
+              v-model="b.mobile_image"
+              :preview-url="b.mobile_image_url"
+              class="mt-2"
+              label="عکس موبایل (اختیاری)"
+            />
+            <v-text-field
+              v-model="b.url"
+              class="mt-2 latin"
+              dense
+              hide-details
+              outlined
+              placeholder="لینک (مثلاً ‎/in-person/workshop-fashion-styling-closet)"
+            />
+            <v-text-field
+              v-model="b.title"
+              class="mt-2"
+              dense
+              hide-details
+              outlined
+              placeholder="متن جایگزین عکس (سئو)"
+            />
+          </div>
+          <div class="d-flex flex-column mr-2">
+            <v-btn :disabled="i === 0" icon small @click="moveIn('banners', i, -1)"
+              ><v-icon small>mdi-chevron-up</v-icon></v-btn
+            >
+            <v-btn :disabled="i === model.banners.length - 1" icon small @click="moveIn('banners', i, 1)"
+              ><v-icon small>mdi-chevron-down</v-icon></v-btn
+            >
+            <v-btn color="error" icon small @click="model.banners.splice(i, 1)"><v-icon small>mdi-close</v-icon></v-btn>
+          </div>
+        </div>
+        <v-btn depressed rounded small @click="model.banners.push({ image: '', mobile_image: '', url: '', title: '' })">
+          <v-icon small>mdi-image-plus</v-icon><span class="mr-1">افزودن بنر</span>
+        </v-btn>
+
+        <v-divider class="my-6" />
         <div class="d-flex align-center mt-2 mb-2">
           <strong>ویدیوهای تجربه‌ی هنرجوها</strong>
           <v-spacer />
@@ -75,7 +124,11 @@ import { IN_PERSON_HUB, IN_PERSON_MEDIA } from '~/api';
 export default {
   components: { FormPicker, MediaInput },
   props: { value: { type: Boolean, default: false } },
-  data: () => ({ model: { videos: [], consult_form_id: null, consult_form: null }, saving: false, uploading: false }),
+  data: () => ({
+    model: { banners: [], videos: [], consult_form_id: null, consult_form: null },
+    saving: false,
+    uploading: false
+  }),
   watch: {
     value(v) {
       if (v) this.fetch();
@@ -86,6 +139,7 @@ export default {
       try {
         const { data } = await this.$axios.$get(IN_PERSON_HUB());
         this.model = {
+          banners: data.banners || [],
           videos: data.videos || [],
           consult_form_id: data.consult_form_id,
           consult_form: data.consult_form
@@ -93,6 +147,10 @@ export default {
       } catch (e) {
         this.errorHandler(e);
       }
+    },
+    moveIn(key, i, d) {
+      const v = this.model[key].splice(i, 1)[0];
+      this.model[key].splice(i + d, 0, v);
     },
     move(i, d) {
       const v = this.model.videos.splice(i, 1)[0];
@@ -119,7 +177,19 @@ export default {
         .map((v) => ({ title: v.title || null, video: v.video.trim(), poster: v.poster || null }));
       this.saving = true;
       try {
-        await this.$axios.$put(IN_PERSON_HUB(), { videos, consult_form_id: this.model.consult_form_id || null });
+        const banners = this.model.banners
+          .filter((b) => (b.image || '').trim())
+          .map((b) => ({
+            image: b.image.trim(),
+            mobile_image: b.mobile_image || null,
+            url: b.url || null,
+            title: b.title || null
+          }));
+        await this.$axios.$put(IN_PERSON_HUB(), {
+          videos,
+          banners,
+          consult_form_id: this.model.consult_form_id || null
+        });
         this.$toast.success('ذخیره شد');
         this.$emit('input', false);
       } catch (e) {
