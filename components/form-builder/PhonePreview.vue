@@ -9,8 +9,8 @@
         class="screen welcome d-flex flex-column justify-end"
       >
         <div class="welcome-text">
-          <div class="w-title">{{ sampleText(question.title) || form.title }}</div>
-          <div v-if="question.description" class="w-desc">{{ sampleText(question.description) }}</div>
+          <div class="w-title pre">{{ sampleText(question.title) || form.title }}</div>
+          <div v-if="question.description" class="w-desc pre">{{ sampleText(question.description) }}</div>
           <span class="round-btn light">{{ (question.settings && question.settings.button_text) || 'شروع' }}</span>
         </div>
       </div>
@@ -19,8 +19,8 @@
       <div v-else-if="question && question.type === 'ending'" class="screen d-flex flex-column justify-center">
         <v-img v-if="question.image_url" :src="question.image_url" class="rounded-lg mb-4" max-height="140" contain />
         <div v-else class="done-icon"><v-icon color="white" large>mdi-check</v-icon></div>
-        <div class="q-title text-center">{{ sampleText(question.title) }}</div>
-        <div v-if="question.description" class="q-desc text-center">{{ sampleText(question.description) }}</div>
+        <div class="q-title text-center pre">{{ sampleText(question.title) }}</div>
+        <div v-if="question.description" class="q-desc text-center pre">{{ sampleText(question.description) }}</div>
         <span v-if="question.settings && question.settings.button_text" class="round-btn wide mt-6">
           {{ question.settings.button_text }}
         </span>
@@ -35,10 +35,10 @@
         <div class="pbar"><div :style="{ width: progress + '%' }" /></div>
 
         <div class="q-title">
-          {{ sampleText(question.title) || 'متن سؤال' }}
+          <span class="pre">{{ sampleText(question.title) || 'متن سؤال' }}</span>
           <span v-if="question.is_required" class="req">*</span>
         </div>
-        <div v-if="question.description" class="q-desc">{{ sampleText(question.description) }}</div>
+        <div v-if="question.description" class="q-desc pre">{{ sampleText(question.description) }}</div>
         <v-img v-if="question.image_url" :src="question.image_url" class="rounded-lg mb-3" max-height="120" contain />
 
         <div class="answer">
@@ -130,6 +130,11 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+/* Enter in the editor = new line in the form */
+.pre {
+  white-space: pre-line;
+}
+
 .phone {
   width: 290px;
   height: 570px;
