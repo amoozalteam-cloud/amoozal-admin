@@ -84,4 +84,6 @@ export const UTM_LINK = (payload = '') => `/admin/utm-link/${payload}`;
 export const SITE_HOME = () => '/admin/site-home';
 export const SITE_HOME_SEARCH = () => '/admin/site-home/search';
 export const SITE_MEDIA = () => '/admin/site-media';
+export const SITE_BANNERS = () => '/admin/site-banners';
+export const SITE_PROMO = () => '/admin/site-promo';
 export const PUBLIC_DEPARTMENTS = () => '/shared/department';

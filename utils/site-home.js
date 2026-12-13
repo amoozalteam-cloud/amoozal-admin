@@ -47,3 +47,45 @@ export const HOME_DEFAULTS = {
 };
 
 export const CARD_TYPES = { course: 'دوره‌ی آنلاین', package: 'پکیج', in_person: 'کلاس حضوری' };
+
+// «بنرهای لیست دوره‌ها»: the banner the site shows today (amoozal-site config/adBanners.js).
+export const BANNER_DEFAULTS = [
+  {
+    on: true,
+    style: 'ink',
+    label: 'ثبت‌نام باز است',
+    title: 'مینی‌مستر فشن مارکتینگ',
+    desc: 'دوره‌ی جامع فشن مارکتینگ با گواهی مشترک دانشگاه امیرکبیر',
+    cta: 'ثبت‌نام',
+    link: '/in-person/fashion-marketing-mini-master',
+    image: '',
+    countdown: '',
+    starts_at: '',
+    ends_at: '',
+    after_row: 2,
+    where: []
+  }
+];
+
+export const BANNER_STYLES = [
+  { value: 'ink', text: 'مشکی', hint: 'دکمه‌ی سبز؛ برای معرفی' },
+  { value: 'amber', text: 'نارنجی', hint: 'فقط برای تخفیف و مهلت' },
+  { value: 'paper', text: 'روشن', hint: 'با عکس اختیاری' }
+];
+
+// «نوار بالای سایت»: what the site shows today (amoozal-site config/headerPromo.js).
+export const PROMO_DEFAULTS = {
+  enabled: true,
+  title: 'کارگاه عملی استایلینگ',
+  edition: 'ادیشن حبرات',
+  dates: '۲۶ و ۲۷ آذر',
+  clock_label: 'تا پایان مهلت ثبت‌نام',
+  button: 'ثبت‌نام',
+  url: 'https://amoozal.com/ws/workshops/workshop-fashion-styling-closet/',
+  logo: '/images/promo/hobrat.png',
+  starts_at: '2026-12-09T00:00',
+  ends_at: '2026-12-16T23:59'
+};
+
+// ISO with offset («2026-12-16T23:59:59+03:30», saved as Tehran time) → datetime-local field value
+export const toLocal = (v) => (v ? String(v).slice(0, 16) : '');

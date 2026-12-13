@@ -82,6 +82,8 @@ export default {
         icon: 'mdi-image-text',
         children: [
           { title: 'صفحه‌ی اصلی سایت', path: '/site-home', name: 'site-home' },
+          { title: 'بنرهای لیست دوره‌ها', path: '/site-banners', name: 'site-banners' },
+          { title: 'نوار بالای سایت', path: '/site-promo', name: 'site-promo' },
           { title: 'اسلایدر', path: '/contents/slider', name: 'contents-slider' },
           { title: 'بنر', path: '/contents/banner', name: 'contents-banner' },
           // { title: 'پارالل‌ها', path: '/contents/parallel', name: 'contents-parallel' },
