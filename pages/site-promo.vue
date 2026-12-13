@@ -4,7 +4,7 @@
       <div>
         <h2 class="mb-1">نوار بالای سایت</h2>
         <div class="caption grey--text">
-          نوار رویداد با شمارنده، بالای همه‌ی صفحه‌ها. بعد از «پایان» خودکار پنهان می‌شود.
+          نوار رویداد بالای همه‌ی صفحه‌ها، با یا بدون شمارنده. بعد از «پایان» خودکار پنهان می‌شود.
         </div>
       </div>
       <v-spacer />
@@ -24,34 +24,75 @@
       <div class="d-flex align-center mb-4">
         <v-switch v-model="m.enabled" class="mt-0 pt-0" color="black" hide-details inset label="نوار روشن باشد" />
         <v-chip :color="status.color" class="mr-3" small text-color="white">{{ status.text }}</v-chip>
+        <v-spacer />
+        <v-switch
+          v-model="m.show_clock"
+          class="mt-0 pt-0"
+          color="black"
+          hide-details
+          inset
+          label="شمارنده‌ی معکوس نشان داده شود"
+        />
       </div>
 
       <v-row>
         <v-col cols="12" md="7">
           <v-row dense>
             <v-col cols="12"><v-text-field v-model="m.title" dense label="عنوان *" outlined /></v-col>
-            <v-col cols="12" sm="6"><v-text-field v-model="m.edition" dense label="زیرعنوان (مثلاً ادیشن حبرات)" outlined /></v-col>
-            <v-col cols="12" sm="6"><v-text-field v-model="m.dates" dense label="تاریخ برگزاری (متن، مثلاً ۲۶ و ۲۷ آذر)" outlined /></v-col>
-            <v-col cols="12" sm="6"><v-text-field v-model="m.clock_label" dense label="متن کنار شمارنده" outlined /></v-col>
+            <v-col cols="12" sm="6"
+              ><v-text-field v-model="m.edition" dense label="زیرعنوان (مثلاً ادیشن حبرات)" outlined
+            /></v-col>
+            <v-col cols="12" sm="6"
+              ><v-text-field v-model="m.dates" dense label="تاریخ برگزاری (متن، مثلاً ۲۶ و ۲۷ آذر)" outlined
+            /></v-col>
+            <v-col v-if="m.show_clock" cols="12" sm="6"
+              ><v-text-field v-model="m.clock_label" dense label="متن کنار شمارنده" outlined
+            /></v-col>
             <v-col cols="12" sm="6"><v-text-field v-model="m.button" dense label="متن دکمه" outlined /></v-col>
             <v-col cols="12">
-              <v-text-field v-model="m.url" class="latin" dense hint="کل نوار به این لینک می‌رود" label="لینک" outlined persistent-hint />
+              <v-text-field
+                v-model="m.url"
+                class="latin"
+                dense
+                hint="کل نوار به این لینک می‌رود"
+                label="لینک"
+                outlined
+                persistent-hint
+              />
             </v-col>
           </v-row>
-          <MediaInput v-model="m.logo" :site-base="siteBase" :upload-url="mediaUrl" class="mt-3" label="لوگوی رویداد (اختیاری)" />
+          <MediaInput
+            v-model="m.logo"
+            :site-base="siteBase"
+            :upload-url="mediaUrl"
+            class="mt-3"
+            label="لوگوی رویداد (اختیاری)"
+          />
 
           <h4 class="mt-4 mb-2">زمان نمایش</h4>
           <v-row dense>
             <v-col cols="12" sm="6">
-              <v-text-field v-model="m.starts_at" class="latin" clearable dense label="شروع نمایش (اختیاری)" outlined type="datetime-local" />
+              <v-text-field
+                v-model="m.starts_at"
+                class="latin"
+                clearable
+                dense
+                label="شروع نمایش (اختیاری)"
+                outlined
+                type="datetime-local"
+              />
             </v-col>
             <v-col cols="12" sm="6">
               <v-text-field
                 v-model="m.ends_at"
                 class="latin"
                 dense
-                hint="شمارنده تا این لحظه می‌شمارد؛ بعدش نوار پنهان می‌شود"
-                label="پایان *"
+                :hint="
+                  m.show_clock
+                    ? 'شمارنده تا این لحظه می‌شمارد؛ بعدش نوار پنهان می‌شود'
+                    : 'بعد از این لحظه نوار پنهان می‌شود؛ خالی = تا وقتی خاموشش کنید'
+                "
+                :label="m.show_clock ? 'پایان *' : 'پایان (اختیاری)'"
                 outlined
                 persistent-hint
                 type="datetime-local"
@@ -69,7 +110,7 @@
               <b>{{ m.title || 'عنوان' }}</b>
               <span>{{ [m.edition, m.dates].filter((x) => x).join(' · ') }}</span>
             </div>
-            <div class="sp-prev__clock">
+            <div v-if="m.show_clock" class="sp-prev__clock">
               <small>{{ m.clock_label }}</small>
               <span>۰۳ : ۰۶ : ۴۳</span>
             </div>
@@ -102,7 +143,8 @@ export default {
       const now = Date.now();
       const m = this.m;
       if (!m.enabled) return { text: 'خاموش', color: 'grey' };
-      if (!m.ends_at || new Date(m.ends_at).getTime() < now) return { text: 'تمام شده', color: 'grey darken-1' };
+      if (m.show_clock && !m.ends_at) return { text: 'زمان پایان لازم است', color: 'grey darken-1' };
+      if (m.ends_at && new Date(m.ends_at).getTime() < now) return { text: 'تمام شده', color: 'grey darken-1' };
       if (m.starts_at && new Date(m.starts_at).getTime() > now) return { text: 'زمان‌بندی‌شده', color: 'blue-grey' };
       return { text: 'در حال نمایش', color: 'teal darken-2' };
     }
@@ -136,8 +178,8 @@ export default {
       this.loading = false;
     },
     async save() {
-      if (this.m.enabled && (!this.m.title || !this.m.ends_at)) {
-        return this.$toast.error('برای نوار روشن، عنوان و زمان پایان لازم است');
+      if (this.m.enabled && (!this.m.title || (this.m.show_clock && !this.m.ends_at))) {
+        return this.$toast.error('برای نوار روشن عنوان لازم است، و با شمارنده زمان پایان هم');
       }
       this.saving = true;
       try {

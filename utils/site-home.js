@@ -18,7 +18,7 @@ export const HOME_DEFAULTS = {
     card: { mode: 'auto', type: null, id: null, label: '', until: '' }
   },
   stats: [
-    { value: '+۵۵٬۰۰۰', label: 'دانشجو' },
+    { value: '+۵۵,۰۰۰', label: 'دانشجو' },
     { value: '+۱۱۰', label: 'دوره' },
     { value: '+۴۰', label: 'مدرس فعال صنعت' }
   ],
@@ -80,6 +80,7 @@ export const PROMO_DEFAULTS = {
   edition: 'ادیشن حبرات',
   dates: '۲۶ و ۲۷ آذر',
   clock_label: 'تا پایان مهلت ثبت‌نام',
+  show_clock: false, // شمارنده‌ی معکوس؛ فعلاً خاموش (خواسته‌ی صاحب پروژه، ۲۰۲۶-۱۲-۱۳)
   button: 'ثبت‌نام',
   url: 'https://amoozal.com/ws/workshops/workshop-fashion-styling-closet/',
   logo: '/images/promo/hobrat.png',
