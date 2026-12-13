@@ -40,7 +40,9 @@
               <h4 class="mb-3">متن بالای صفحه</h4>
               <v-text-field v-model="m.hero.kicker" dense label="برچسب کوچک بالای تیتر" outlined />
               <v-row dense>
-                <v-col cols="12" sm="4"><v-text-field v-model="m.hero.line1" dense label="خط اول تیتر" outlined /></v-col>
+                <v-col cols="12" sm="4"
+                  ><v-text-field v-model="m.hero.line1" dense label="خط اول تیتر" outlined
+                /></v-col>
                 <v-col cols="12" sm="4"
                   ><v-text-field v-model="m.hero.line2_light" dense label="خط دوم: کلمه‌ی نازک" outlined
                 /></v-col>
@@ -50,11 +52,15 @@
               </v-row>
               <v-textarea v-model="m.hero.lead" auto-grow dense label="توضیح" outlined rows="2" />
               <v-row dense>
-                <v-col cols="12" sm="6"><v-text-field v-model="m.hero.cta1_text" dense label="دکمه‌ی اول: متن" outlined /></v-col>
+                <v-col cols="12" sm="6"
+                  ><v-text-field v-model="m.hero.cta1_text" dense label="دکمه‌ی اول: متن" outlined
+                /></v-col>
                 <v-col cols="12" sm="6"
                   ><v-text-field v-model="m.hero.cta1_url" class="latin" dense label="دکمه‌ی اول: لینک" outlined
                 /></v-col>
-                <v-col cols="12" sm="6"><v-text-field v-model="m.hero.cta2_text" dense label="دکمه‌ی دوم: متن" outlined /></v-col>
+                <v-col cols="12" sm="6"
+                  ><v-text-field v-model="m.hero.cta2_text" dense label="دکمه‌ی دوم: متن" outlined
+                /></v-col>
                 <v-col cols="12" sm="6"
                   ><v-text-field v-model="m.hero.cta2_url" class="latin" dense label="دکمه‌ی دوم: لینک" outlined
                 /></v-col>
@@ -94,7 +100,8 @@
                   :class="['sh-mode', { on: m.hero.card.mode === o.value }]"
                   @click="m.hero.card.mode = o.value"
                 >
-                  <b>{{ o.text }}</b><small>{{ o.hint }}</small>
+                  <b>{{ o.text }}</b
+                  ><small>{{ o.hint }}</small>
                 </button>
               </div>
               <template v-if="m.hero.card.mode === 'manual'">
@@ -118,9 +125,8 @@
                       <div>
                         <div>{{ item.title }}</div>
                         <div class="caption grey--text">
-                          {{ typeLabel(item.type) }}<template v-if="item.meta && item.meta.length">
-                            · {{ item.meta.join(' · ') }}</template
-                          >
+                          {{ typeLabel(item.type)
+                          }}<template v-if="item.meta && item.meta.length"> · {{ item.meta.join(' · ') }}</template>
                         </div>
                       </div>
                     </div>
@@ -133,9 +139,13 @@
                     <small>{{ typeLabel(cardItem.type) }} · {{ (cardItem.meta || []).join(' · ') }}</small>
                   </div>
                   <v-spacer />
-                  <v-chip v-if="cardItem.type === 'in_person'" :color="cardItem.open ? 'teal' : 'grey'" outlined small>{{
-                    cardItem.label
-                  }}</v-chip>
+                  <v-chip
+                    v-if="cardItem.type === 'in_person'"
+                    :color="cardItem.open ? 'teal' : 'grey'"
+                    outlined
+                    small
+                    >{{ cardItem.label }}</v-chip
+                  >
                 </div>
                 <v-row dense>
                   <v-col cols="12" sm="6">
@@ -188,11 +198,23 @@
 
         <!-- stats -->
         <v-tab-item>
-          <div class="caption grey--text mb-4">عددهای زیر هیرو (عدد فروش این‌جا نگذارید). همین‌ها در «درباره‌ی ما» هم نشان داده می‌شوند.</div>
+          <div class="caption grey--text mb-4">
+            عددهای زیر هیرو (عدد فروش این‌جا نگذارید). همین‌ها در «درباره‌ی ما» هم نشان داده می‌شوند.
+          </div>
           <div v-for="(s, i) in m.stats" :key="'s' + i" class="d-flex align-center mb-2" style="max-width: 560px">
-            <v-text-field v-model="s.value" class="ml-2" dense hide-details label="عدد" outlined style="max-width: 140px" />
+            <v-text-field
+              v-model="s.value"
+              class="ml-2"
+              dense
+              hide-details
+              label="عدد"
+              outlined
+              style="max-width: 140px"
+            />
             <v-text-field v-model="s.label" dense hide-details label="عنوان" outlined />
-            <v-btn :disabled="i === 0" icon small @click="move(m.stats, i, -1)"><v-icon small>mdi-chevron-up</v-icon></v-btn>
+            <v-btn :disabled="i === 0" icon small @click="move(m.stats, i, -1)"
+              ><v-icon small>mdi-chevron-up</v-icon></v-btn
+            >
             <v-btn color="error" icon small @click="m.stats.splice(i, 1)"><v-icon small>mdi-close</v-icon></v-btn>
           </div>
           <v-btn v-if="m.stats.length < 6" depressed rounded small @click="m.stats.push({ value: '', label: '' })">
@@ -209,7 +231,9 @@
             <div class="sh-row__num">{{ i + 1 }}</div>
             <div class="flex-grow-1">
               <v-row dense>
-                <v-col cols="12" sm="6"><v-text-field v-model="p.title" dense hide-details label="عنوان" outlined /></v-col>
+                <v-col cols="12" sm="6"
+                  ><v-text-field v-model="p.title" dense hide-details label="عنوان" outlined
+                /></v-col>
                 <v-col cols="12" sm="6">
                   <v-autocomplete
                     v-model="p.department"
@@ -227,7 +251,9 @@
               <MediaInput v-model="p.image" :site-base="siteBase" :upload-url="mediaUrl" class="mt-2" label="عکس" />
             </div>
             <div class="d-flex flex-column mr-2">
-              <v-btn :disabled="i === 0" icon small @click="move(m.paths, i, -1)"><v-icon small>mdi-chevron-up</v-icon></v-btn>
+              <v-btn :disabled="i === 0" icon small @click="move(m.paths, i, -1)"
+                ><v-icon small>mdi-chevron-up</v-icon></v-btn
+              >
               <v-btn :disabled="i === m.paths.length - 1" icon small @click="move(m.paths, i, 1)"
                 ><v-icon small>mdi-chevron-down</v-icon></v-btn
               >
@@ -255,7 +281,9 @@
               persistent-hint
             />
             <v-row class="mt-2" dense>
-              <v-col cols="12" sm="6"><v-text-field v-model="m.mini_master.title" dense label="عنوان" outlined /></v-col>
+              <v-col cols="12" sm="6"
+                ><v-text-field v-model="m.mini_master.title" dense label="عنوان" outlined
+              /></v-col>
               <v-col cols="12" sm="6"
                 ><v-text-field v-model="m.mini_master.en" class="latin" dense label="عنوان انگلیسی" outlined
               /></v-col>
@@ -273,17 +301,35 @@
 
         <!-- sections -->
         <v-tab-item>
-          <div class="caption grey--text mb-4">ترتیب بخش‌های صفحه‌ی اصلی. بخش خاموش در سایت نشان داده نمی‌شود.</div>
+          <div class="caption grey--text mb-4">
+            ترتیب بخش‌های صفحه‌ی اصلی. بخش خاموش در سایت نشان داده نمی‌شود. «۴تایی / یک ردیف» فقط چیدمان کارت‌ها روی
+            کامپیوتر است (موبایل همیشه یک ردیف کشویی).
+          </div>
           <div style="max-width: 560px">
             <div v-for="(s, i) in sections" :key="s.key" :class="['sh-sec', { off: !s.on }]">
               <div class="d-flex flex-column ml-2">
-                <v-btn :disabled="i === 0" icon x-small @click="move(sections, i, -1)"><v-icon small>mdi-chevron-up</v-icon></v-btn>
+                <v-btn :disabled="i === 0" icon x-small @click="move(sections, i, -1)"
+                  ><v-icon small>mdi-chevron-up</v-icon></v-btn
+                >
                 <v-btn :disabled="i === sections.length - 1" icon x-small @click="move(sections, i, 1)"
                   ><v-icon small>mdi-chevron-down</v-icon></v-btn
                 >
               </div>
               <b>{{ sectionNames[s.key] || s.key }}</b>
               <v-spacer />
+              <!-- کارت‌ها روی دسکتاپ: ۴تایی در چند سطر، یا همه در یک ردیف -->
+              <v-btn-toggle
+                v-if="['open', 'online'].includes(s.key)"
+                :value="s.layout || 'grid'"
+                class="ml-3"
+                dense
+                mandatory
+                rounded
+                @change="$set(s, 'layout', $event)"
+              >
+                <v-btn small value="grid">۴تایی</v-btn>
+                <v-btn small value="row">یک ردیف</v-btn>
+              </v-btn-toggle>
               <v-switch v-model="s.on" class="mt-0" color="teal" dense hide-details inset />
             </div>
           </div>
@@ -428,7 +474,11 @@ export default {
         this.m = {
           hero: { ...d.hero, ...(h.hero || {}), card: { ...d.hero.card, ...((h.hero && h.hero.card) || {}) } },
           stats: h.stats || d.stats,
-          paths: (h.paths || d.paths).map((p) => ({ title: p.title, image: p.image || '', department: p.department || '' })),
+          paths: (h.paths || d.paths).map((p) => ({
+            title: p.title,
+            image: p.image || '',
+            department: p.department || ''
+          })),
           mini_master: { ...d.mini_master, ...(h.mini_master || {}) },
           consult: { ...d.consult, ...(h.consult || {}) },
           faq_ids: h.faq_ids || []
@@ -471,7 +521,13 @@ export default {
           images: (h.images || []).filter((x) => x),
           card:
             h.card.mode === 'manual'
-              ? { mode: 'manual', type: h.card.type, id: h.card.id, label: h.card.label || null, until: h.card.until || null }
+              ? {
+                  mode: 'manual',
+                  type: h.card.type,
+                  id: h.card.id,
+                  label: h.card.label || null,
+                  until: h.card.until || null
+                }
               : { mode: h.card.mode }
         },
         stats: this.m.stats.filter((s) => s.value && s.label),
