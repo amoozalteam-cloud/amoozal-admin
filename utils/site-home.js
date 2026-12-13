@@ -14,7 +14,7 @@ export const HOME_DEFAULTS = {
     cta1_url: '#fh-paths',
     cta2_text: 'کلاس‌های حضوری',
     cta2_url: '/in-person',
-    images: ['/images/fashion/hero-closet.jpg'],
+    images: ['/images/fashion/hero-rack.jpg'],
     card: { mode: 'auto', type: null, id: null, label: '', until: '' }
   },
   stats: [
