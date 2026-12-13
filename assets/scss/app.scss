@@ -1,6 +1,7 @@
 @import 'animations';
 @import 'fonts';
 @import 'font-size';
+@import 'panel';
 
 .ltr {
   direction: ltr !important;
@@ -19,7 +20,7 @@
 }
 
 .mh-screen {
-  min-height: calc(100vh - 24px);
+  min-height: calc(100vh - 104px);
 }
 
 .w-full {

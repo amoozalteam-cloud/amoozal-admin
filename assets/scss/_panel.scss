@@ -1,0 +1,120 @@
+// پنل با ظاهر سایت («آکادمی فشن»): زمینه‌ی کرم، کارت‌های سفید با خط نازک، دکمه‌های گرد مشکی،
+// خط نارنجی زیر تب فعال. فقط ظاهر؛ جای منوها و کار صفحه‌ها عوض نمی‌شود.
+@import 'variables';
+
+.v-application {
+  font-family: $font-name, $font-name-fallback, sans-serif !important;
+  color: $amz-ink;
+
+  .v-main.amz-main {
+    background: $amz-paper;
+  }
+
+  // cards: white, thin stone line, soft corners, no heavy shadow
+  .v-card.v-card--flat,
+  .v-card.v-sheet--outlined {
+    border-color: $amz-stone !important;
+  }
+  .v-main .v-card:not(.v-sheet--tile):not(.v-card--flat):not(.v-sheet--outlined) {
+    box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04), 0 0 0 1px $amz-stone !important;
+  }
+  .v-main .v-card.mh-screen {
+    border: 1px solid $amz-stone;
+  }
+
+  // buttons: round, no uppercase spacing; text buttons stay as they are
+  .v-btn:not(.v-btn--icon):not(.v-btn--fab):not(.v-btn--tile):not(.v-btn--text) {
+    border-radius: 999px;
+  }
+  .v-btn {
+    font-weight: 600;
+  }
+  .v-btn.v-btn--outlined:not(.v-btn--icon) {
+    border-color: $amz-ink;
+    color: $amz-ink;
+  }
+  .v-btn.v-btn--outlined.error--text {
+    border-color: currentColor;
+  }
+
+  // tabs: ink text, amber underline (as on the site)
+  .v-tabs .v-tab {
+    font-weight: 600;
+    color: $amz-mute !important;
+  }
+  .v-tabs .v-tab--active {
+    color: $amz-ink !important;
+  }
+  .v-tabs-slider-wrapper {
+    height: 3px !important;
+  }
+  .v-tabs-slider {
+    background-color: $amz-amber !important;
+    border-radius: 3px 3px 0 0;
+  }
+
+  // switches: mint when on
+  .v-input--switch.v-input--is-label-active .v-input--switch__track,
+  .v-input--switch.v-input--is-label-active .v-input--switch__thumb {
+    color: $amz-mint !important;
+    caret-color: $amz-mint !important;
+  }
+  .v-input--switch .v-input--switch__thumb {
+    background-color: #fff;
+  }
+  .v-input--checkbox .v-input--selection-controls__input .primary--text,
+  .v-input--radio-group .primary--text {
+    color: $amz-emerald !important;
+  }
+
+  // fields: focused outline in ink
+  .v-text-field--outlined:not(.v-input--is-focused):not(.v-input--has-state) > .v-input__control > .v-input__slot fieldset {
+    color: #d9d3c9;
+  }
+  .v-text-field--outlined.v-input--is-focused fieldset {
+    border-width: 1.5px;
+  }
+
+  // tables
+  .v-data-table {
+    border-radius: 14px;
+    > .v-data-table__wrapper > table > thead > tr > th {
+      color: $amz-mute !important;
+      font-weight: 600;
+      font-size: 12.5px;
+      border-bottom-color: $amz-stone !important;
+    }
+    > .v-data-table__wrapper > table > tbody > tr > td {
+      border-bottom-color: #f0ece5 !important;
+    }
+    > .v-data-table__wrapper > table > tbody > tr:hover:not(.v-data-table__expanded__content) {
+      background: $amz-paper !important;
+    }
+  }
+
+  // chips: flat, no shadow
+  .v-chip {
+    font-weight: 600;
+  }
+
+  .v-alert--outlined.info--text {
+    border-color: rgba(15, 107, 82, 0.35) !important;
+  }
+
+  .v-progress-linear {
+    color: $amz-ink;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+}
+
+// login page background (was the green gradient)
+.amz-login-bg {
+  background: $amz-paper;
+  min-height: 100vh;
+}

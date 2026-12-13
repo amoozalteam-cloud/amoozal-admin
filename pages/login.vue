@@ -1,12 +1,13 @@
 <template>
-  <div class="bg-gradient">
+  <div class="amz-login-bg">
     <v-container>
       <v-row align="center" class="h-screen" justify="center">
         <v-col cols="12" lg="4" md="5" xl="3">
           <div class="mb-6 text-center">
-            <img alt="logo" height="85" src="/images/logo-white.png" />
+            <img alt="آموزال" height="56" src="/images/logo-needle.svg" />
+            <div class="mt-2 grey--text text--darken-1">پنل مدیریت</div>
           </div>
-          <v-card class="rounded-xl pa-8" elevation="15">
+          <v-card class="rounded-xl pa-8" elevation="0" outlined>
             <div class="d-flex flex-column">
               <v-icon class="mb-8" size="95">mdi-fingerprint</v-icon>
               <v-form ref="form" v-model="flag.isValid" @submit.prevent="handleLogin">
@@ -17,7 +18,7 @@
                       :disabled="flag.isVerify"
                       :rules="rules.mobile"
                       autofocus
-                      background-color="grey lighten-4"
+                      background-color="white"
                       class="text-justify-left f-21"
                       label="شماره موبایل"
                       maxlength="11"

@@ -18,13 +18,14 @@ export default {
     },
     themes: {
       light: {
-        primary: '#3AD4A7',
-        secondary: '#5CC5C8',
-        accent: '#a641c9',
-        info: '#00a0a6',
-        warning: '#F5D009',
-        error: '#FF5555',
-        success: '#00DC9E'
+        // site colors: ink buttons, emerald/mint for "good", amber only for attention
+        primary: '#111111',
+        secondary: '#0F6B52',
+        accent: '#3AD4A7',
+        info: '#0F6B52',
+        warning: '#F2A20C',
+        error: '#D64545',
+        success: '#0F6B52'
       }
     }
   }
