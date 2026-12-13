@@ -102,10 +102,20 @@
         <FormPicker
           v-model="model.consult_form_id"
           :initial="model.consult_form"
-          hint="خالی = پرتکرارترین فرم مشاوره‌ی کلاس‌ها"
-          label="فرم دکمه‌ی «مشاوره‌ی رایگان» صفحه"
+          hint="همین فرم پشت دکمه‌ی «مشاوره‌ی رایگان» کل سایت است (هدر، منوی موبایل، فوتر، صفحه‌ی دوره‌ها). خالی = پرتکرارترین فرم مشاوره‌ی کلاس‌ها"
+          label="فرم دکمه‌ی «مشاوره‌ی رایگان» سایت"
           @picked="model.consult_form = $event"
         />
+        <v-alert
+          v-if="model.consult_form && model.consult_form.status !== 'published'"
+          class="mt-3 mb-0"
+          dense
+          text
+          type="warning"
+        >
+          این فرم {{ model.consult_form.status === 'closed' ? 'بسته' : 'پیش‌نویس' }} است و تا وقتی «منتشرشده» نشود، دکمه‌ی
+          مشاوره در سایت دیده نمی‌شود. از منوی «فرم‌ها» وضعیتش را «منتشرشده» کنید.
+        </v-alert>
       </v-card-text>
       <v-card-actions class="pa-4">
         <v-spacer />
