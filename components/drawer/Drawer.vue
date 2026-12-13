@@ -81,6 +81,7 @@ export default {
         name: 'contents',
         icon: 'mdi-image-text',
         children: [
+          { title: 'صفحه‌ی اصلی سایت', path: '/site-home', name: 'site-home' },
           { title: 'اسلایدر', path: '/contents/slider', name: 'contents-slider' },
           { title: 'بنر', path: '/contents/banner', name: 'contents-banner' },
           // { title: 'پارالل‌ها', path: '/contents/parallel', name: 'contents-parallel' },

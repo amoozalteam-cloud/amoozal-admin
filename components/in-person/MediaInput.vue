@@ -41,13 +41,18 @@ export default {
     value: { type: String, default: '' },
     label: { type: String, default: '' },
     video: { type: Boolean, default: false },
-    previewUrl: { type: String, default: '' }
+    previewUrl: { type: String, default: '' },
+    // where to upload (the in-person media endpoint by default)
+    uploadUrl: { type: String, default: '' },
+    // base for paths that start with «/» (images of the site itself)
+    siteBase: { type: String, default: '' }
   },
   data: () => ({ loading: false, uploadedUrl: '' }),
   computed: {
     url() {
       if (!this.value) return '';
       if (/^https?:\/\//.test(this.value)) return this.value;
+      if (this.value.startsWith('/') && this.siteBase) return this.siteBase + this.value;
       return (
         this.uploadedUrl ||
         this.previewUrl ||
@@ -63,7 +68,7 @@ export default {
       fd.append('file', file);
       this.loading = true;
       try {
-        const { data } = await this.$axios.$post(IN_PERSON_MEDIA(), fd);
+        const { data } = await this.$axios.$post(this.uploadUrl || IN_PERSON_MEDIA(), fd);
         this.uploadedUrl = data.url;
         this.$emit('input', data.path);
       } catch (err) {

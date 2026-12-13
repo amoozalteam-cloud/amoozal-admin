@@ -79,3 +79,9 @@ export const SALES = (path = '') => `/admin/dashboard/sales/${path}`;
 export const MARKETING = (path = '') => `/admin/dashboard/marketing/${path}`;
 export const DIDAR_PIPELINES = () => `/admin/didar/pipelines`;
 export const UTM_LINK = (payload = '') => `/admin/utm-link/${payload}`;
+
+// site content (home page) edited from the panel
+export const SITE_HOME = () => '/admin/site-home';
+export const SITE_HOME_SEARCH = () => '/admin/site-home/search';
+export const SITE_MEDIA = () => '/admin/site-media';
+export const PUBLIC_DEPARTMENTS = () => '/shared/department';
