@@ -1,11 +1,5 @@
 <template>
   <div class="utm">
-    <h2 class="mb-1">لینک‌ساز utm</h2>
-    <div class="grey--text text-caption mb-4">
-      لینک را این‌جا بسازید و همان را منتشر کنید؛ هر کس با آن بیاید و فرم پر کند یا خرید کند، در داشبورد مارکتینگ با
-      همین منبع و کمپین دیده می‌شود.
-    </div>
-
     <div class="card">
       <v-text-field v-model="m.base_url" dense dir="ltr" label="آدرس صفحه (فرم، دوره، صفحه‌ی اصلی …)" outlined />
       <div class="label">منبع (کجا منتشر می‌شود؟)</div>

@@ -32,7 +32,7 @@
           <template v-for="(it, ii) in sec.items">
             <div v-if="it.children" :key="si + '-' + ii" class="amz-nav__sub">
               <button
-                :class="['amz-nav__i', { open: isOpen(it) }]"
+                :class="['amz-nav__i', { open: isOpen(it), old: it.old }]"
                 :title="mini ? it.title : undefined"
                 type="button"
                 @click="toggle(it)"
@@ -84,85 +84,11 @@
 <script>
 import { panelRole, ROLE_PAGES, MK_SEEN_KEY } from '~/utils/panel-roles';
 import { MARKETING } from '~/api';
+import { MENU, flatMenu } from '~/utils/panel-menu';
+
+const QUERY_ITEMS = flatMenu().filter((x) => x.path.includes('?'));
 
 const ROLE_LABELS = { administrator: 'ادمین کامل', sales: 'فروش', marketing: 'مارکتینگ' };
-
-// منوی ادمین کامل، گروه‌بندی‌شده مثل طرح تأییدشده. همه‌ی صفحه‌های قبلی همین‌جا هستند.
-const SECTIONS = [
-  {
-    items: [
-      { title: 'داشبورد', path: '/', icon: 'mdi-view-dashboard-outline' },
-      { title: 'داشبورد فروش', path: '/sales', icon: 'mdi-chart-bar' },
-      { title: 'داشبورد مارکتینگ', path: '/marketing', icon: 'mdi-chart-donut' },
-      { title: 'گزارش محصول', path: '/marketing/products', icon: 'mdi-package-variant' },
-      { title: 'لینک‌ساز utm', path: '/utm', icon: 'mdi-link-variant' }
-    ]
-  },
-  {
-    title: 'محتوای سایت',
-    items: [
-      { title: 'صفحه‌ی اصلی سایت', path: '/site-home', icon: 'mdi-home-outline' },
-      { title: 'بنرهای لیست دوره‌ها', path: '/site-banners', icon: 'mdi-card-outline' },
-      { title: 'نوار بالای سایت', path: '/site-promo', icon: 'mdi-timer-outline' },
-      { title: 'پرسش‌های متداول', path: '/faq', icon: 'mdi-help-circle-outline' },
-      {
-        key: 'contents',
-        title: 'سایر محتوا',
-        icon: 'mdi-image-multiple-outline',
-        children: [
-          { title: 'اسلایدر', path: '/contents/slider' },
-          { title: 'بنر', path: '/contents/banner' },
-          { title: 'آلبوم‌ها', path: '/contents/album' },
-          { title: 'همکاران ما', path: '/contents/partners' },
-          { title: 'هم‌تیمی‌ها', path: '/contents/teams' },
-          { title: 'سخن همکاران', path: '/contents/teacherQuote' },
-          { title: 'تماس با ما', path: '/contents/contact' },
-          { title: 'تبلیغات', path: '/advertisement' }
-        ]
-      }
-    ]
-  },
-  {
-    title: 'آموزش',
-    items: [
-      { title: 'دوره‌ها', path: '/course', icon: 'mdi-school-outline' },
-      { title: 'پکیج‌ها', path: '/package', icon: 'mdi-briefcase-outline' },
-      { title: 'کلاس‌های حضوری', path: '/in-person', icon: 'mdi-calendar-blank-outline' },
-      { title: 'اساتید', path: '/teacher', icon: 'mdi-account-outline' },
-      { title: 'دپارتمان', path: '/department', icon: 'mdi-shape-outline' },
-      { title: 'دسته‌بندی', path: '/category', icon: 'mdi-tag-multiple-outline' },
-      { title: 'باکس سوال', path: '/questionBox', icon: 'mdi-comment-question-outline' },
-      {
-        key: 'learn',
-        title: 'محتوای دوره‌ها',
-        icon: 'mdi-play-box-multiple-outline',
-        children: [
-          { title: 'سوالات', path: '/learn/question' },
-          { title: 'ویدئوها', path: '/learn/video' },
-          { title: 'تگ‌ها', path: '/learn/tags' },
-          { title: 'ویژگی‌ها', path: '/learn/property' },
-          { title: 'مطالعات', path: '/learn/reading' },
-          { title: 'فصل', path: '/learn/season' },
-          { title: 'امتحان‌ها', path: '/learn/exam' }
-        ]
-      },
-      { title: 'جلسه زنده', path: '/live', icon: 'mdi-broadcast' }
-    ]
-  },
-  {
-    title: 'فروش و فرم‌ها',
-    items: [
-      { title: 'فرم‌ها', path: '/form', icon: 'mdi-file-document-outline' },
-      { title: 'تخفیف‌ها', path: '/discount', icon: 'mdi-tag-outline' },
-      { title: 'دانشجویان', path: '/student', icon: 'mdi-account-multiple-outline' },
-      { title: 'نظرسنجی', path: '/survey', icon: 'mdi-poll' }
-    ]
-  },
-  {
-    title: 'تنظیمات',
-    items: [{ title: 'کاربران پنل', path: '/staff', icon: 'mdi-account-key-outline' }]
-  }
-];
 
 export default {
   data: () => ({
@@ -182,7 +108,7 @@ export default {
       return this.miniDrawer || this.$vuetify.breakpoint.mdAndDown;
     },
     sections() {
-      if (this.role === 'administrator') return SECTIONS;
+      if (this.role === 'administrator') return MENU;
       return [
         {
           items: (ROLE_PAGES[this.role] || []).map((p) => ({
@@ -217,10 +143,18 @@ export default {
   methods: {
     active(path) {
       const cur = this.$route.path.replace(/\/$/, '') || '/';
-      if (path === '/') return cur === '/';
-      // «داشبورد مارکتینگ» نباید روی «گزارش محصول» هم روشن شود
-      if (path === '/marketing') return cur === '/marketing';
-      return cur === path || cur.startsWith(path + '/');
+      const [p, qs] = path.split('?');
+      if (qs) {
+        if (cur !== p) return false;
+        const q = new URLSearchParams(qs);
+        return [...q.keys()].every((k) => String(this.$route.query[k] || '') === q.get(k));
+      }
+      // «صفحه‌ی اصلی» وقتی تب «موضوع‌ها» باز است روشن نشود (همین‌طور مکان‌ها/تنظیمات حضوری)
+      if (QUERY_ITEMS.some((x) => x.path !== path && this.active(x.path))) return false;
+      if (p === '/') return cur === '/';
+      // «مارکتینگ» نباید روی «گزارش محصول» هم روشن شود
+      if (p === '/marketing') return cur === '/marketing';
+      return cur === p || cur.startsWith(p + '/');
     },
     isOpen(it) {
       if (it.key in this.opened) return this.opened[it.key];
@@ -355,6 +289,12 @@ export default {
     transition: background 0.15s;
     &:hover {
       background: $amz-paper;
+    }
+    &.old {
+      color: #9a9a9a !important;
+      .amz-nav__ic {
+        color: #b5b5b5 !important;
+      }
     }
     &.on {
       background: $amz-ink;

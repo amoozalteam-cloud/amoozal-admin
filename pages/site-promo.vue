@@ -1,12 +1,6 @@
 <template>
   <v-card class="sp pa-2 pa-md-4 rounded-xl mh-screen" flat>
     <div class="d-flex align-center flex-wrap mb-4 px-2">
-      <div>
-        <h2 class="mb-1">نوار بالای سایت</h2>
-        <div class="caption grey--text">
-          نوار رویداد بالای همه‌ی صفحه‌ها، با یا بدون شمارنده. بعد از «پایان» خودکار پنهان می‌شود.
-        </div>
-      </div>
       <v-spacer />
       <v-btn :href="siteBase + '/?preview=1'" class="ml-2" depressed outlined rounded target="_blank">
         <v-icon small>mdi-open-in-new</v-icon><span class="mr-1">دیدن در سایت</span>

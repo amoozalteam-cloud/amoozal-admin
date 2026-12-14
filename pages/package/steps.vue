@@ -5,7 +5,6 @@
         <h4 v-if="currentPackage" class="mb-3 px-4">{{ currentPackage.header_title }}</h4>
         <div class="d-flex justify-space-between mb-4">
           <div class="d-flex align-center">
-            <h2 class="px-4">گام‌های این پکیج</h2>
             <v-btn color="primary" depressed rounded @click="handleAdd">
               <v-icon small>mdi-plus</v-icon>
               <span class="mr-2">افزودن گامی جدید</span>

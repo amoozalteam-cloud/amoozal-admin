@@ -3,7 +3,6 @@
     <v-card class="pa-2 pa-md-4 rounded-xl mh-screen" flat>
       <div class="d-flex justify-space-between align-center mb-4 flex-wrap">
         <div class="d-flex align-center">
-          <h2 class="px-4">فرم‌ها</h2>
           <v-btn color="primary" depressed rounded @click="flag.createDialog = true">
             <v-icon small>mdi-plus</v-icon>
             <span class="mr-2">فرم جدید</span>

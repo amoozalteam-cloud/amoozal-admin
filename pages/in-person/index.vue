@@ -3,7 +3,6 @@
     <v-card class="pa-2 pa-md-4 rounded-xl mh-screen" flat>
       <div class="d-flex justify-space-between align-center mb-4 flex-wrap">
         <div class="d-flex align-center">
-          <h2 class="px-4">کلاس‌ها و کارگاه‌های حضوری</h2>
           <v-btn color="primary" depressed rounded @click="flag.create = true">
             <v-icon small>mdi-plus</v-icon><span class="mr-2">کلاس جدید</span>
           </v-btn>
@@ -175,10 +174,29 @@ export default {
     ]
   }),
   head: () => ({ title: 'کلاس‌های حضوری' }),
+  watch: {
+    // منوی «مکان‌ها» و «تنظیمات صفحه‌ی حضوری» همین صفحه را با پنجره‌ی باز می‌آورند
+    '$route.query.open': {
+      immediate: true,
+      handler(o) {
+        if (o === 'locations') this.flag.locations = true;
+        if (o === 'hub') this.flag.hub = true;
+      }
+    },
+    'flag.locations'(v) {
+      if (!v) this.clearOpen();
+    },
+    'flag.hub'(v) {
+      if (!v) this.clearOpen();
+    }
+  },
   created() {
     this.fetchData();
   },
   methods: {
+    clearOpen() {
+      if (this.$route.query.open) this.$router.replace({ query: { ...this.$route.query, open: undefined } });
+    },
     async fetchData() {
       this.flag.loading = true;
       try {

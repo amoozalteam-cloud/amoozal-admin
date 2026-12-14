@@ -3,7 +3,6 @@
     <v-card class="pa-2 pa-md-4 rounded-xl mh-screen" flat>
       <div class="d-flex justify-space-between align-center mb-2 flex-wrap">
         <div>
-          <h2 class="px-4">کاربران پنل</h2>
           <div class="px-4 grey--text text-caption">
             کسانی که می‌توانند وارد پنل شوند — ورود با شماره موبایل و کد پیامکی
           </div>

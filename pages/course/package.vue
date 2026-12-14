@@ -5,7 +5,6 @@
         <h4 v-if="currentCourse" class="mb-3 px-4">{{ currentCourse.header_title }}</h4>
         <div class="d-flex justify-space-between mb-4">
           <div class="d-flex align-center">
-            <h2 class="px-4">پکیج‌های دوره</h2>
             <v-btn color="primary" depressed rounded @click="handleAdd">
               <v-icon small>mdi-plus</v-icon>
               <span class="mr-2">افزودن پکیج دوره</span>

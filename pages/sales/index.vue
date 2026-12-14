@@ -1,7 +1,6 @@
 <template>
   <div class="sales">
     <div class="top">
-      <h2>داشبورد فروش</h2>
       <div class="ranges">
         <span v-for="r in ranges" :key="r.key" :class="{ on: range === r.key }" @click="setRange(r.key)">{{
           r.text

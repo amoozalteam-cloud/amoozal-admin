@@ -1,12 +1,6 @@
 <template>
   <v-card class="sh pa-2 pa-md-4 rounded-xl mh-screen" flat>
     <div class="d-flex align-center flex-wrap mb-4 px-2">
-      <div>
-        <h2 class="mb-1">صفحه‌ی اصلی سایت</h2>
-        <div class="caption grey--text">
-          متن‌ها، عکس‌ها و ترتیب بخش‌های صفحه‌ی اصلی. خانه‌ی خالی یعنی همان متن پیش‌فرض سایت.
-        </div>
-      </div>
       <v-spacer />
       <v-btn :href="siteBase + '/?preview=1'" class="ml-2" depressed outlined rounded target="_blank">
         <v-icon small>mdi-open-in-new</v-icon><span class="mr-1">دیدن در سایت</span>
@@ -455,6 +449,8 @@ import MediaInput from '~/components/in-person/MediaInput';
 import { SITE_HOME, SITE_HOME_SEARCH, SITE_MEDIA, PUBLIC_DEPARTMENTS, IN_PERSON } from '~/api';
 import { HOME_DEFAULTS, SITE_BASE, CARD_TYPES } from '~/utils/site-home';
 
+const TAB_KEYS = ['hero', 'stats', 'paths', 'mini', 'sections', 'consult', 'faq'];
+
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 export default {
@@ -520,12 +516,27 @@ export default {
     }
   },
   watch: {
+    // راهنمای کنار صفحه همراه تب عوض می‌شود؛ منوی «موضوع‌ها» با ?tab=paths همین صفحه را روی تب مسیرها باز می‌کند
+    tab(v) {
+      this.$nuxt.$emit('page-tab', v);
+      const key = v ? TAB_KEYS[v] : undefined;
+      if ((this.$route.query.tab || undefined) !== key) {
+        this.$router.replace({ query: { ...this.$route.query, tab: key } });
+      }
+    },
+    '$route.query.tab'(t) {
+      this.tab = Math.max(0, TAB_KEYS.indexOf(t));
+    },
     cardSearch(q) {
       clearTimeout(this._t);
       this._t = setTimeout(() => this.search(q || ''), 300);
     }
   },
+  created() {
+    this.tab = Math.max(0, TAB_KEYS.indexOf(this.$route.query.tab));
+  },
   mounted() {
+    this.$nuxt.$emit('page-tab', this.tab);
     this.fetch();
     this.search('');
     this.$axios

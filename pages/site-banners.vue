@@ -1,12 +1,6 @@
 <template>
   <v-card class="sb pa-2 pa-md-4 rounded-xl mh-screen" flat>
     <div class="d-flex align-center flex-wrap mb-4 px-2">
-      <div>
-        <h2 class="mb-1">بنرهای لیست دوره‌ها</h2>
-        <div class="caption grey--text">
-          بنرهایی که سایت بین کارت‌های دوره‌ها می‌سازد (بدون نیاز به طراحی عکس).
-        </div>
-      </div>
       <v-spacer />
       <v-btn :href="siteBase + '/course-list?preview=1'" class="ml-2" depressed outlined rounded target="_blank">
         <v-icon small>mdi-open-in-new</v-icon><span class="mr-1">دیدن در سایت</span>
@@ -33,7 +27,9 @@
         <v-chip :color="state(b).color" class="mr-2" small text-color="white">{{ state(b).text }}</v-chip>
         <v-spacer />
         <v-btn :disabled="i === 0" icon small @click="move(i, -1)"><v-icon small>mdi-chevron-up</v-icon></v-btn>
-        <v-btn :disabled="i === items.length - 1" icon small @click="move(i, 1)"><v-icon small>mdi-chevron-down</v-icon></v-btn>
+        <v-btn :disabled="i === items.length - 1" icon small @click="move(i, 1)"
+          ><v-icon small>mdi-chevron-down</v-icon></v-btn
+        >
         <v-btn icon small title="کپی" @click="copy(i)"><v-icon small>mdi-content-copy</v-icon></v-btn>
         <v-btn color="error" icon small title="حذف" @click="remove(i)"><v-icon small>mdi-delete-outline</v-icon></v-btn>
       </div>
@@ -55,7 +51,9 @@
           </div>
 
           <v-row dense>
-            <v-col cols="12" sm="5"><v-text-field v-model="b.label" dense label="برچسب کوچک بالای عنوان" outlined /></v-col>
+            <v-col cols="12" sm="5"
+              ><v-text-field v-model="b.label" dense label="برچسب کوچک بالای عنوان" outlined
+            /></v-col>
             <v-col cols="12" sm="7"><v-text-field v-model="b.title" dense label="عنوان *" outlined /></v-col>
           </v-row>
           <v-text-field v-model="b.desc" dense label="توضیح یک‌خطی" outlined />
@@ -85,10 +83,26 @@
           <h4 class="mt-4 mb-2">زمان و جای نمایش</h4>
           <v-row dense>
             <v-col cols="12" sm="6">
-              <v-text-field v-model="b.starts_at" class="latin" clearable dense label="شروع نمایش (اختیاری)" outlined type="datetime-local" />
+              <v-text-field
+                v-model="b.starts_at"
+                class="latin"
+                clearable
+                dense
+                label="شروع نمایش (اختیاری)"
+                outlined
+                type="datetime-local"
+              />
             </v-col>
             <v-col cols="12" sm="6">
-              <v-text-field v-model="b.ends_at" class="latin" clearable dense label="پایان نمایش (اختیاری)" outlined type="datetime-local" />
+              <v-text-field
+                v-model="b.ends_at"
+                class="latin"
+                clearable
+                dense
+                label="پایان نمایش (اختیاری)"
+                outlined
+                type="datetime-local"
+              />
             </v-col>
             <v-col cols="12" sm="6">
               <v-text-field
@@ -104,7 +118,14 @@
               />
             </v-col>
             <v-col cols="12" sm="6">
-              <v-text-field v-model.number="b.after_row" dense label="بعد از ردیف چندم کارت‌ها" min="1" outlined type="number" />
+              <v-text-field
+                v-model.number="b.after_row"
+                dense
+                label="بعد از ردیف چندم کارت‌ها"
+                min="1"
+                outlined
+                type="number"
+              />
             </v-col>
             <v-col cols="12">
               <v-autocomplete
@@ -131,7 +152,11 @@
         <v-col cols="12" md="5">
           <div class="caption grey--text mb-2">پیش‌نمایش</div>
           <div :class="['sb-prev', b.style]">
-            <span v-if="b.style === 'paper' && b.image" :style="{ backgroundImage: `url(${img(b.image)})` }" class="sb-prev__ph" />
+            <span
+              v-if="b.style === 'paper' && b.image"
+              :style="{ backgroundImage: `url(${img(b.image)})` }"
+              class="sb-prev__ph"
+            />
             <span class="sb-prev__tx">
               <small v-if="b.label"><template v-if="b.style !== 'amber'">● </template>{{ b.label }}</small>
               <b>{{ b.title || 'عنوان بنر' }}</b>
@@ -144,7 +169,9 @@
       </v-row>
     </v-card>
 
-    <v-btn class="mt-2" depressed outlined rounded @click="add"><v-icon small>mdi-plus</v-icon><span class="mr-1">بنر تازه</span></v-btn>
+    <v-btn class="mt-2" depressed outlined rounded @click="add"
+      ><v-icon small>mdi-plus</v-icon><span class="mr-1">بنر تازه</span></v-btn
+    >
   </v-card>
 </template>
 
@@ -154,7 +181,16 @@ import { SITE_BANNERS, SITE_MEDIA, PUBLIC_DEPARTMENTS } from '~/api';
 import { BANNER_DEFAULTS, BANNER_STYLES, SITE_BASE, toLocal } from '~/utils/site-home';
 
 let seq = 0;
-const blank = () => ({ ...BANNER_DEFAULTS[0], on: true, label: '', title: '', desc: '', cta: 'مشاهده', link: '', where: [] });
+const blank = () => ({
+  ...BANNER_DEFAULTS[0],
+  on: true,
+  label: '',
+  title: '',
+  desc: '',
+  cta: 'مشاهده',
+  link: '',
+  where: []
+});
 const prep = (b) => ({
   ...blank(),
   ...b,

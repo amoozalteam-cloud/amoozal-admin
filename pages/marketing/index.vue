@@ -1,7 +1,6 @@
 <template>
   <div class="mk">
     <div class="top">
-      <h2>داشبورد مارکتینگ</h2>
       <RangeBar @change="onRange" />
     </div>
     <div class="period">{{ periodText }} · فقط آمار (بدون نام و شماره)</div>

@@ -4,7 +4,6 @@
       <div class="d-flex flex-column">
         <div class="d-flex justify-space-between mb-4">
           <div class="d-flex align-center">
-            <h2 class="px-4">نظرسنجی‌ها</h2>
             <v-btn color="primary" depressed rounded @click="handleAdd">
               <v-icon small>mdi-plus</v-icon>
               <span class="mr-2">افزودن نظرسنجی</span>

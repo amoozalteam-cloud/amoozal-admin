@@ -3,9 +3,7 @@
     <v-card class="pa-2 pa-md-4 rounded-xl mh-screen" flat>
       <div class="d-flex flex-column">
         <div class="d-flex justify-space-between mb-4">
-          <div class="d-flex align-center">
-            <h2 class="px-4">دانشجو‌ها</h2>
-          </div>
+          <div class="d-flex align-center"></div>
           <v-spacer />
           <v-form class="filters d-flex align-center justify-end" @submit.prevent="resetAndFetch">
             <v-text-field
