@@ -17,7 +17,7 @@ export const MENU = [
     title: 'محتوای سایت',
     items: [
       { title: 'صفحه‌ی اصلی', path: '/site-home', icon: 'mdi-home-outline' },
-      { title: 'موضوع‌ها (مسیرهای فشن)', path: '/site-home?tab=paths', icon: 'mdi-view-grid-outline' },
+      { title: 'موضوع‌ها', path: '/topics', icon: 'mdi-view-grid-outline' },
       { title: 'دوره‌های صفحه‌ی اصلی', path: '/contents/album', icon: 'mdi-view-carousel-outline' },
       { title: 'نوار بالای سایت', path: '/site-promo', icon: 'mdi-page-layout-header' },
       {
@@ -312,6 +312,7 @@ export const PAGES = {
       note: 'سطح دوره ترتیب آن را در صفحه‌ی موضوع تعیین می‌کند (مقدماتی اول).'
     }
   },
+  '/topics': { group: 'محتوای سایت', title: 'موضوع‌ها', head: false },
   '/course/edit': { group: 'دوره‌های آنلاین / دوره‌ها', title: 'دوره', head: false },
   '/package/edit': { group: 'دوره‌های آنلاین / پکیج‌ها', title: 'پکیج', head: false },
   '/course/sell-type': COURSE_SUB('ثبت‌نام و قیمت دوره', 'نوع‌های ثبت‌نام (با مدرک، بدون مدرک، تمدید) و قیمت هر کدام', [
@@ -569,10 +570,11 @@ export const SITE_MAP = [
     title: 'صفحه‌ی موضوع',
     sketch: 'topic',
     parts: [
-      { t: 'متن و عکس موضوع', to: '/site-home?tab=paths', k: 'hero' },
+      { t: 'متن و عکس موضوع', to: '/topics', k: 'hero' },
       { t: 'کلاس‌های حضوری موضوع', to: '/in-person', k: 'inperson' },
       { t: 'پیشنهاد ما برای شروع', to: '/package', k: 'start' },
-      { t: 'دوره‌های آنلاین موضوع', to: '/course', k: 'cards' }
+      { t: 'دوره‌های آنلاین موضوع', to: '/course', k: 'cards' },
+      { t: 'سؤالات موضوع', to: '/topics', k: 'faq' }
     ]
   },
   {

@@ -77,7 +77,7 @@ export const IN_PERSON_HUB = () => '/admin/in-person-hub';
 export const IN_PERSON_LOCATION = (payload = '') => `/admin/in-person-location/${payload}`;
 export const SALES = (path = '') => `/admin/dashboard/sales/${path}`;
 export const MARKETING = (path = '') => `/admin/dashboard/marketing/${path}`;
-export const DIDAR_PIPELINES = () => `/admin/didar/pipelines`;
+export const DIDAR_PIPELINES = () => '/admin/didar/pipelines';
 export const UTM_LINK = (payload = '') => `/admin/utm-link/${payload}`;
 
 // site content (home page) edited from the panel
@@ -86,4 +86,5 @@ export const SITE_HOME_SEARCH = () => '/admin/site-home/search';
 export const SITE_MEDIA = () => '/admin/site-media';
 export const SITE_BANNERS = () => '/admin/site-banners';
 export const SITE_PROMO = () => '/admin/site-promo';
+export const SITE_TOPICS = () => '/admin/site-topics';
 export const PUBLIC_DEPARTMENTS = () => '/shared/department';

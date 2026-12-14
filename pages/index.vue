@@ -80,7 +80,7 @@
 <script>
 import SiteSketch from '~/components/panel/SiteSketch';
 import { SITE_MAP } from '~/utils/panel-menu';
-import { SALES, IN_PERSON, CONTACT, SITE_HOME, PACKAGE } from '~/api';
+import { SALES, IN_PERSON, CONTACT, SITE_HOME, SITE_TOPICS, PACKAGE } from '~/api';
 import { COURSE } from '~/api/course';
 
 const ymd = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(d);
@@ -98,6 +98,7 @@ export default {
     packages: null,
     contacts: 0,
     paths: null,
+    topicItems: null,
     quick: [
       { t: 'دوره‌ی تازه', to: '/course' },
       { t: 'کلاس حضوری', to: '/in-person' },
@@ -155,12 +156,14 @@ export default {
         out.push({ text: `${this.fa(noForm.length)} کلاس حضوری به فرم ثبت‌نام وصل نیست`, to: '/in-person' });
       const noTopic = this.open.filter((c) => !c.topic);
       if (noTopic.length) out.push({ text: `${this.fa(noTopic.length)} کلاس باز «موضوع» ندارد`, to: '/in-person' });
-      if (this.paths) {
-        const miss = this.paths.filter((p) => !p.department);
-        if (miss.length === 1)
-          out.push({ text: `موضوع «${miss[0].title}» به دسته‌ی آنلاین وصل نیست`, to: '/site-home?tab=paths' });
+      // موضوعی که نه در «موضوع‌ها» و نه در کارت صفحه‌ی اصلی دسته‌ی آنلاین ندارد
+      const homeDept = (title) => (this.paths || []).some((p) => p.department && p.title === title);
+      const list = this.topicItems || this.paths;
+      if (list) {
+        const miss = list.filter((p) => !p.department && !homeDept(p.title));
+        if (miss.length === 1) out.push({ text: `موضوع «${miss[0].title}» به دسته‌ی آنلاین وصل نیست`, to: '/topics' });
         else if (miss.length)
-          out.push({ text: `${this.fa(miss.length)} موضوع به دسته‌ی آنلاین وصل نیست`, to: '/site-home?tab=paths' });
+          out.push({ text: `${this.fa(miss.length)} موضوع به دسته‌ی آنلاین وصل نیست`, to: '/topics' });
       }
       if (this.contacts)
         out.push({ kind: 'info', text: `${this.fa(this.contacts)} پیام تماس بی‌پاسخ`, to: '/contents/contact' });
@@ -179,6 +182,10 @@ export default {
       this.$axios.$get(SITE_HOME()).then((r) => {
         const home = (r.data && r.data.home) || {};
         this.paths = Array.isArray(home.paths) && home.paths.length ? home.paths : null;
+      }),
+      this.$axios.$get(SITE_TOPICS()).then((r) => {
+        const v = r.data && r.data.saved && r.data.value;
+        this.topicItems = v && Array.isArray(v.items) ? v.items : null;
       })
     ];
     Promise.allSettled(jobs).then(() => (this.loading = false));
