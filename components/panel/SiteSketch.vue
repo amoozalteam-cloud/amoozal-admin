@@ -7,7 +7,7 @@
           v-for="(r, i) in rows"
           :key="r.k + i"
           :class="['sk__row', 'sk__row--' + r.kind, { on: on(r.k), dim: hl.length && !on(r.k) }]"
-          :style="{ height: (mobile ? Math.round(r.h * 1.25) : r.h) + 'px' }"
+          :style="{ height: Math.round(r.h * (mobile ? 1.25 : 1) * scale) + 'px' }"
         >
           <template v-if="r.kind === 'cards'">
             <span v-for="n in mobile ? 2 : 4" :key="n" class="sk__card" />
@@ -34,7 +34,8 @@ export default {
   props: {
     sketch: { type: String, required: true },
     hl: { type: Array, default: () => [] },
-    mobile: { type: Boolean, default: false }
+    mobile: { type: Boolean, default: false },
+    scale: { type: Number, default: 1 }
   },
   computed: {
     rows() {

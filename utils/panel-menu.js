@@ -548,3 +548,78 @@ export function flatMenu(menu = MENU) {
   );
   return out;
 }
+
+// «نقشه‌ی سایت» پیشخوان: هر صفحه‌ی سایت و اینکه هر قسمتش از کجای پنل عوض می‌شود.
+// k = بخش همان طرح در sketches.js (با بردن موس روی ردیف، همان بخش در طرح سبز می‌شود)
+export const SITE_MAP = [
+  {
+    title: 'صفحه‌ی اصلی',
+    sketch: 'home',
+    parts: [
+      { t: 'بالای صفحه و پوسترها', to: '/site-home', k: 'hero' },
+      { t: 'از کجا شروع کنی؟', to: '/site-home?tab=paths', k: 'paths' },
+      { t: 'در حال ثبت‌نام', to: '/in-person', k: 'inperson' },
+      { t: 'دوره‌های جدید آنلاین', to: '/contents/album', k: 'online' },
+      { t: 'نوار بالای سایت', to: '/site-promo', k: 'promo' }
+    ]
+  },
+  {
+    title: 'صفحه‌ی موضوع',
+    sketch: 'topic',
+    parts: [
+      { t: 'متن و عکس موضوع', to: '/site-home?tab=paths', k: 'hero' },
+      { t: 'کلاس‌های حضوری موضوع', to: '/in-person', k: 'inperson' },
+      { t: 'پیشنهاد ما برای شروع', to: '/package', k: 'start' },
+      { t: 'دوره‌های آنلاین موضوع', to: '/course', k: 'cards' }
+    ]
+  },
+  {
+    title: 'فضای دوره‌های آنلاین',
+    sketch: 'list',
+    parts: [
+      { t: 'کاشی موضوع‌ها', to: '/site-home?tab=paths', k: 'topics' },
+      { t: 'نوار دسته‌ها', to: '/department', k: 'filters' },
+      { t: 'بنرهای لابه‌لای کارت‌ها', to: '/site-banners', k: 'banner' },
+      { t: 'کارت دوره‌ها', to: '/course', k: 'cards' }
+    ]
+  },
+  {
+    title: 'صفحه‌ی دوره و پکیج',
+    sketch: 'course',
+    parts: [
+      { t: 'عنوان، ویدیو و ویژگی‌ها', to: '/course', k: 'hero' },
+      { t: 'سرفصل‌ها', to: '/course', k: 'syllabus' },
+      { t: 'مدرس', to: '/teacher', k: 'teachers' },
+      { t: 'سؤالات', to: '/faq', k: 'faq' },
+      { t: 'ثبت‌نام و قیمت', to: '/course', k: 'register' }
+    ]
+  },
+  {
+    title: 'کلاس‌های حضوری',
+    sketch: 'inperson',
+    parts: [
+      { t: 'تقویم و کارت کلاس‌ها', to: '/in-person', k: 'cards' },
+      { t: 'ویدیوهای نظرات', to: '/in-person?open=hub', k: 'videos' },
+      { t: 'مدرس‌ها و مشاوره', to: '/in-person?open=hub', k: 'teachers' },
+      { t: 'مکان‌ها', to: '/in-person?open=locations', k: 'hero' }
+    ]
+  },
+  {
+    title: 'درباره‌ی ما و تماس',
+    sketch: 'about',
+    parts: [
+      { t: 'تیم آموزال', to: '/contents/teams', k: 'team' },
+      { t: 'همکاران و برندها', to: '/contents/partners', k: 'partners' },
+      { t: 'پیام‌های فرم تماس', to: '/contents/contact', k: '' }
+    ]
+  },
+  {
+    title: 'فرم‌های ثبت‌نام',
+    sketch: 'form',
+    parts: [
+      { t: 'صفحه‌ی شروع و سؤال‌ها', to: '/form', k: 'form' },
+      { t: 'پرداخت و قیمت', to: '/form', k: 'pay' },
+      { t: 'کد تخفیف', to: '/discount', k: 'pay' }
+    ]
+  }
+];
