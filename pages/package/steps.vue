@@ -110,6 +110,7 @@ import PackageStepForm from '~/components/forms/PackageStepForm';
 import ImagePreviewDialog from '~/components/shared/ImageWithPreview';
 
 export default {
+  props: { embedded: { type: Boolean, default: false } },
   components: { ImagePreviewDialog, ConfirmDialog, PackageStepForm },
   data: () => ({
     flag: {
@@ -170,7 +171,7 @@ export default {
       deep: true,
       handler(val) {
         if (val) {
-          this.$router.push({ name: 'package-steps', query: { package_id: val.id } });
+          if (!this.embedded) this.$router.push({ name: 'package-steps', query: { package_id: val.id } });
           this.fetchData();
         }
       }

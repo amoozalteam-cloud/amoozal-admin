@@ -148,15 +148,11 @@
                   </v-btn>
                 </template>
                 <v-list dense>
-                  <v-list-item
-                    :to="{ name: 'package-steps', params: { package: item }, query: { package_id: item.id } }"
-                  >
-                    <v-list-item-title class="overflow-visible">گام‌های پکیج</v-list-item-title>
+                  <v-list-item :to="{ path: '/package/edit', query: { package_id: item.id, tab: 'steps' } }">
+                    <v-list-item-title class="overflow-visible">مسیر یادگیری</v-list-item-title>
                   </v-list-item>
-                  <v-list-item
-                    :to="{ name: 'package-video', params: { package: item }, query: { package_id: item.id } }"
-                  >
-                    <v-list-item-title class="overflow-visible">ویدیوهای رایگان</v-list-item-title>
+                  <v-list-item :to="{ path: '/package/edit', query: { package_id: item.id, tab: 'samples' } }">
+                    <v-list-item-title class="overflow-visible">ویدیوهای نمونه</v-list-item-title>
                   </v-list-item>
                 </v-list>
               </v-menu>
@@ -167,11 +163,7 @@
                 depressed
                 fab
                 x-small
-                @click.stop="
-                  current = { ...item };
-                  flag.editMode = true;
-                  flag.showFormDialog = true;
-                "
+                :to="{ path: '/package/edit', query: { package_id: item.id } }"
               >
                 <v-icon>mdi-pencil</v-icon>
               </v-btn>
@@ -323,9 +315,7 @@ export default {
       this.flag.loading = false;
     },
     handleAdd() {
-      this.current = null;
-      this.flag.editMode = false;
-      this.flag.showFormDialog = true;
+      this.$router.push('/package/edit');
     },
     async remove() {
       this.flag.dialogLoading = true;

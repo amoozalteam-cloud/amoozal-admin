@@ -313,6 +313,7 @@ export const PAGES = {
     }
   },
   '/course/edit': { group: 'دوره‌های آنلاین / دوره‌ها', title: 'دوره', head: false },
+  '/package/edit': { group: 'دوره‌های آنلاین / پکیج‌ها', title: 'پکیج', head: false },
   '/course/sell-type': COURSE_SUB('ثبت‌نام و قیمت دوره', 'نوع‌های ثبت‌نام (با مدرک، بدون مدرک، تمدید) و قیمت هر کدام', [
     'register'
   ]),
