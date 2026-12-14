@@ -230,6 +230,7 @@ import CourseMixin from '~/utils/course.mixin';
 import CourseStudentExamList from '~/components/shared/CourseStudentExamList';
 
 export default {
+  props: { embedded: { type: Boolean, default: false } },
   components: { CourseStudentExamList, ConfirmDialog, CourseStudentForm },
   mixins: [CourseMixin],
   data: () => ({
@@ -301,7 +302,7 @@ export default {
       deep: true,
       handler(val) {
         if (val) {
-          this.$router.push({ name: 'course-student', query: { course_id: val.id } });
+          if (!this.embedded) this.$router.push({ name: 'course-student', query: { course_id: val.id } });
           setTimeout(() => {
             this.fetchData();
           }, 200);

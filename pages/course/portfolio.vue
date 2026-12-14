@@ -155,6 +155,7 @@ import ImagePreviewDialog from '~/components/shared/ImageWithPreview';
 import CourseMixin from '~/utils/course.mixin';
 
 export default {
+  props: { embedded: { type: Boolean, default: false } },
   components: { ImagePreviewDialog, ConfirmDialog, PortfolioForm },
   mixins: [CourseMixin],
   data: () => ({
@@ -223,7 +224,7 @@ export default {
       deep: true,
       handler(val) {
         if (val) {
-          this.$router.push({ name: 'course-portfolio', query: { course_id: val.id } });
+          if (!this.embedded) this.$router.push({ name: 'course-portfolio', query: { course_id: val.id } });
           this.fetchData();
         }
       }

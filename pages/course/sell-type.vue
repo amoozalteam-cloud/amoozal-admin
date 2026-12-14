@@ -125,6 +125,7 @@ import CourseMixin from '~/utils/course.mixin';
 import CourseSellTypeForm from '~/components/forms/CourseSellTypeForm';
 
 export default {
+  props: { embedded: { type: Boolean, default: false } },
   components: { CourseSellTypeForm },
   mixins: [CourseMixin],
   data: () => ({

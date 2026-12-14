@@ -74,25 +74,19 @@
                   </v-btn>
                 </template>
                 <v-list dense>
-                  <v-list-item
-                    :to="{ name: 'course-student', params: { course: item }, query: { course_id: item.id } }"
-                  >
+                  <v-list-item :to="{ path: '/course/edit', query: { course_id: item.id, tab: 'students' } }">
                     <v-list-item-title class="overflow-visible">دانشجویان</v-list-item-title>
                   </v-list-item>
                   <v-list-item :to="{ name: 'course-invite', params: { course: item }, query: { course_id: item.id } }">
                     <v-list-item-title class="overflow-visible">دعوت‌ها</v-list-item-title>
                   </v-list-item>
-                  <v-list-item
-                    :to="{ name: 'course-portfolio', params: { course: item }, query: { course_id: item.id } }"
-                  >
+                  <v-list-item :to="{ path: '/course/edit', query: { course_id: item.id, tab: 'works' } }">
                     <v-list-item-title class="overflow-visible">نمونه‌کارها</v-list-item-title>
                   </v-list-item>
-                  <v-list-item
-                    :to="{ name: 'course-sell-type', params: { course: item }, query: { course_id: item.id } }"
-                  >
+                  <v-list-item :to="{ path: '/course/edit', query: { course_id: item.id, tab: 'register' } }">
                     <v-list-item-title class="overflow-visible">نوع فروش</v-list-item-title>
                   </v-list-item>
-                  <v-list-item :to="{ name: 'course-video', params: { course: item }, query: { course_id: item.id } }">
+                  <v-list-item :to="{ path: '/course/edit', query: { course_id: item.id, tab: 'samples' } }">
                     <v-list-item-title class="overflow-visible">ویدیوهای رایگان</v-list-item-title>
                   </v-list-item>
                   <v-list-item @click.stop="showPackages(item)">
@@ -108,11 +102,7 @@
                 depressed
                 fab
                 x-small
-                @click.stop="
-                  current = { ...item };
-                  flag.editMode = true;
-                  flag.showFormDialog = true;
-                "
+                :to="{ path: '/course/edit', query: { course_id: item.id } }"
               >
                 <v-icon>mdi-pencil</v-icon>
               </v-btn>
@@ -259,8 +249,7 @@ export default {
       this.flag.loading = false;
     },
     handleAdd() {
-      this.flag.editMode = false;
-      this.flag.showFormDialog = true;
+      this.$router.push('/course/edit');
     },
     async remove() {
       this.flag.dialogLoading = true;

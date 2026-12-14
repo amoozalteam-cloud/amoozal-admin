@@ -150,6 +150,7 @@ import ConfirmDialog from '~/components/shared/ConfirmDialog';
 import CourseMixin from '~/utils/course.mixin';
 
 export default {
+  props: { embedded: { type: Boolean, default: false } },
   components: { ConfirmDialog, InviteForm },
   mixins: [CourseMixin],
   data: () => ({
@@ -217,7 +218,7 @@ export default {
       deep: true,
       handler(val) {
         if (val) {
-          this.$router.push({ name: 'course-invite', query: { course_id: val.id } });
+          if (!this.embedded) this.$router.push({ name: 'course-invite', query: { course_id: val.id } });
           this.fetchData();
         }
       }

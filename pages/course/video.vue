@@ -163,6 +163,7 @@ import ImagePreviewDialog from '~/components/shared/ImageWithPreview';
 import CourseMixin from '~/utils/course.mixin';
 
 export default {
+  props: { embedded: { type: Boolean, default: false } },
   components: { ImagePreviewDialog, ConfirmDialog, FreeVideoForm },
   mixins: [CourseMixin],
   data: () => ({
@@ -229,7 +230,7 @@ export default {
       deep: true,
       handler(val) {
         if (val) {
-          this.$router.push({ name: 'course-video', query: { course_id: val.id } });
+          if (!this.embedded) this.$router.push({ name: 'course-video', query: { course_id: val.id } });
           this.fetchData();
         }
       }
