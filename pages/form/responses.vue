@@ -1,13 +1,14 @@
 <template>
   <div>
-    <v-card class="pa-2 pa-md-4 rounded-xl mh-screen" flat>
+    <div>
+      <FormHead
+        :count="stats ? stats.total : 0"
+        :form="form"
+        :published="!!form && form.status === 'published'"
+        :status-text="form ? $store.getters['form/getStatus'](form.status).text || '' : ''"
+        active="responses"
+      />
       <div class="d-flex align-center flex-wrap mb-4" style="gap: 12px">
-        <nuxt-link class="grey--text" to="/form">فرم‌ها ›</nuxt-link>
-        <h2>پاسخ‌های «{{ form ? form.title : '…' }}»</h2>
-        <v-chip v-if="stats" color="primary" outlined small>{{ stats.total }} پاسخ</v-chip>
-        <v-btn v-if="form" :to="{ path: '/form/edit', query: { id: form.id } }" rounded small text>
-          <v-icon small>mdi-pencil</v-icon> ویرایش فرم
-        </v-btn>
         <v-spacer />
         <v-select
           v-if="hasPayment"
@@ -256,7 +257,7 @@
           </div>
         </div>
       </div>
-    </v-card>
+    </div>
 
     <ConfirmDialog
       v-if="selected"
@@ -271,10 +272,11 @@
 
 <script>
 import ConfirmDialog from '~/components/shared/ConfirmDialog';
+import FormHead from '~/components/form-builder/FormHead';
 import { jalaliDateTime, saveBlob } from '~/utils/form-builder';
 
 export default {
-  components: { ConfirmDialog },
+  components: { ConfirmDialog, FormHead },
   data: () => ({
     flag: { loading: false, exporting: false, confirm: false, deleting: false },
     form: null,

@@ -1,39 +1,48 @@
 <template>
-  <div v-if="model">
-    <div class="d-flex align-center flex-wrap mb-3">
-      <div>
-        <div class="caption grey--text">
-          <nuxt-link to="/in-person" class="grey--text">کلاس‌های حضوری</nuxt-link> ← ویرایش
-        </div>
-        <div class="d-flex align-center">
-          <h2 class="ml-3">{{ model.title || 'بدون عنوان' }}</h2>
-          <v-chip v-if="preview" :color="colors[preview.state.key]" dark small>{{ preview.state.label }}</v-chip>
-          <v-chip v-if="!model.published" class="mr-1" outlined small color="error">منتشر نشده</v-chip>
-        </div>
+  <div v-if="model" class="cw">
+    <div class="cw__head">
+      <div class="cw__crumb">
+        <nuxt-link to="/in-person">کلاس‌های حضوری / کلاس‌ها و کارگاه‌ها</nuxt-link>
+        <v-icon x-small>mdi-chevron-left</v-icon>
+        <span>{{ model.title || '…' }}</span>
       </div>
-      <v-spacer />
-      <v-btn :href="site + '/in-person/' + model.slug" class="ml-2" depressed rounded target="_blank">
-        <v-icon small>mdi-eye-outline</v-icon><span class="mr-1">دیدن در سایت</span>
-      </v-btn>
-      <v-btn :loading="flag.saving" color="primary" depressed rounded @click="save">
-        <v-icon small>mdi-content-save</v-icon><span class="mr-1">ذخیره</span>
-      </v-btn>
+      <div class="cw__hrow">
+        <div class="cw__poster">
+          <img v-if="model.card_image_url" :src="model.card_image_url" alt="" />
+          <v-icon v-else color="#b8b2a8">mdi-calendar-blank-outline</v-icon>
+        </div>
+        <div class="cw__ht">
+          <h1>{{ model.title || 'بدون عنوان' }}</h1>
+          <div class="cw__meta">
+            <span :class="['cw__st', { on: model.published }]">
+              <i />{{ model.published ? 'منتشرشده' : 'پیش‌نویس (روی سایت نیست)' }}
+            </span>
+            <v-chip v-if="preview" :color="colors[preview.state.key]" dark x-small>{{ preview.state.label }}</v-chip>
+            <span v-for="m in metaLine" :key="m">{{ m }}</span>
+          </div>
+        </div>
+        <v-spacer />
+        <v-btn :href="site + '/in-person/' + model.slug" class="ml-2" depressed outlined rounded target="_blank">
+          <v-icon small>mdi-eye-outline</v-icon><span class="mr-1">دیدن در سایت</span>
+        </v-btn>
+        <v-btn :loading="flag.saving" color="black" dark depressed rounded @click="save">
+          <v-icon small>mdi-content-save-outline</v-icon><span class="mr-1">ذخیره</span>
+        </v-btn>
+      </div>
+      <div class="cw__tabs">
+        <button v-for="(t, i) in tabList" :key="t.key" :class="{ on: tab === i }" type="button" @click="setTab(i)">
+          {{ t.title }}
+          <em v-if="t.dot" />
+        </button>
+      </div>
     </div>
 
-    <v-tabs v-model="tab" background-color="transparent" class="mb-3" color="primary" show-arrows>
-      <v-tab>اطلاعات و زمان‌بندی</v-tab>
-      <v-tab>ثبت‌نام و فرم</v-tab>
-      <v-tab>محتوای صفحه</v-tab>
-      <v-tab>عکس‌ها و ویدیوها</v-tab>
-      <v-tab>سئو</v-tab>
-    </v-tabs>
-
-    <v-row>
-      <v-col cols="12" md="8">
+    <div class="cw__body">
+      <div class="cw__main">
         <v-tabs-items v-model="tab" class="transparent">
           <!-- ۱. اطلاعات و زمان‌بندی -->
           <v-tab-item>
-            <v-card class="rounded-xl pa-4 mb-4" flat>
+            <section class="cw__card mb-4">
               <h3 class="mb-4">اطلاعات اصلی</h3>
               <v-row dense>
                 <v-col cols="12" md="6"><v-text-field v-model="model.title" label="عنوان فارسی" outlined /></v-col>
@@ -66,7 +75,7 @@
                 </v-col>
                 <v-col cols="12">
                   <div class="caption mb-1">نوع</div>
-                  <v-chip-group v-model="model.kind" active-class="black white--text" mandatory>
+                  <v-chip-group v-model="model.kind" active-class="ip-chip-on" mandatory>
                     <v-chip v-for="k in kinds" :key="k.value" :value="k.value" outlined>{{ k.text }}</v-chip>
                   </v-chip-group>
                 </v-col>
@@ -80,9 +89,9 @@
                   <v-switch v-model="model.published" class="mt-2" inset label="منتشر شود (در سایت دیده شود)" />
                 </v-col>
               </v-row>
-            </v-card>
+            </section>
 
-            <v-card class="rounded-xl pa-4 mb-4" flat>
+            <section class="cw__card mb-4">
               <div class="d-flex align-center mb-2">
                 <h3>جلسه‌ها</h3>
                 <v-spacer />
@@ -149,9 +158,9 @@
                 outlined
                 persistent-hint
               />
-            </v-card>
+            </section>
 
-            <v-card class="rounded-xl pa-4 mb-4" flat>
+            <section class="cw__card mb-4">
               <h3 class="mb-4">ظرفیت، مهلت و محل</h3>
               <v-row dense>
                 <v-col cols="6" md="3"
@@ -227,9 +236,9 @@
                   />
                 </v-col>
               </v-row>
-            </v-card>
+            </section>
 
-            <v-card class="rounded-xl pa-4 mb-4" flat>
+            <section class="cw__card mb-4">
               <div class="d-flex align-center mb-3">
                 <h3>مدرس</h3>
                 <v-spacer />
@@ -267,12 +276,12 @@
                   </v-col>
                 </v-row>
               </div>
-            </v-card>
+            </section>
           </v-tab-item>
 
           <!-- ۲. ثبت‌نام و فرم -->
           <v-tab-item>
-            <v-card class="rounded-xl pa-4 mb-4" flat>
+            <section class="cw__card mb-4">
               <h3 class="mb-1">فرم ثبت‌نام</h3>
               <div class="caption grey--text mb-4">
                 دکمه‌ی «ثبت‌نام» در کارت، تایم‌لاین و صفحه‌ی کلاس به این فرم می‌رود. قیمت، پرداخت دومرحله‌ای و کد تخفیف
@@ -309,8 +318,8 @@
                 persistent-hint
                 type="number"
               />
-            </v-card>
-            <v-card class="rounded-xl pa-4 mb-4" flat>
+            </section>
+            <section class="cw__card mb-4">
               <h3 class="mb-1">وقتی فرم پرداخت ندارد</h3>
               <div class="caption grey--text mb-4">فقط اگر فرم وصل نیست یا پرداخت آن خاموش است استفاده می‌شود.</div>
               <v-text-field v-model="model.price_text" label="متن شهریه (مثلاً ۱۱ میلیون / ترم یا رایگان)" outlined />
@@ -322,12 +331,12 @@
                 outlined
                 persistent-hint
               />
-            </v-card>
+            </section>
           </v-tab-item>
 
           <!-- ۳. محتوای صفحه -->
           <v-tab-item>
-            <v-card class="rounded-xl pa-4 mb-4" flat>
+            <section class="cw__card mb-4">
               <v-textarea v-model="model.content.about" auto-grow label="درباره‌ی این کلاس" outlined rows="4" />
               <ListEditor
                 v-model="model.content.for_whom"
@@ -384,24 +393,24 @@
                 ]"
                 label="سؤال‌های پرتکرار"
               />
-            </v-card>
+            </section>
           </v-tab-item>
 
           <!-- ۴. عکس‌ها و ویدیوها -->
           <v-tab-item>
-            <v-card class="rounded-xl pa-4 mb-4" flat>
+            <section class="cw__card mb-4">
               <v-row>
                 <v-col cols="12" md="6"
                   ><MediaInput
                     v-model="model.cover_image"
                     :preview-url="model.cover_image_url"
-                    label="عکس اصلی صفحه (افقی)"
+                    label="عکس افقی (اختیاری؛ پیش‌نمایش لینک در شبکه‌های اجتماعی)"
                 /></v-col>
                 <v-col cols="12" md="6"
                   ><MediaInput
                     v-model="model.card_image"
                     :preview-url="model.card_image_url"
-                    label="عکس کارت (عمودی یا مربع)"
+                    label="پوستر مربعی (کارت، تقویم و بالای صفحه‌ی کلاس) · ۱۰۸۰×۱۰۸۰"
                 /></v-col>
                 <v-col cols="12" md="6"
                   ><MediaInput
@@ -411,18 +420,18 @@
                     video
                 /></v-col>
               </v-row>
-            </v-card>
-            <v-card class="rounded-xl pa-4 mb-4" flat>
+            </section>
+            <section class="cw__card mb-4">
               <GalleryEditor v-model="model.gallery" label="خروجی هنرجوها (گالری)" />
-            </v-card>
-            <v-card class="rounded-xl pa-4 mb-4" flat>
+            </section>
+            <section class="cw__card mb-4">
               <GalleryEditor v-model="model.testimonials" label="ویدیوهای نظر هنرجوها" video />
-            </v-card>
+            </section>
           </v-tab-item>
 
           <!-- ۵. سئو -->
           <v-tab-item>
-            <v-card class="rounded-xl pa-4 mb-4" flat>
+            <section class="cw__card mb-4">
               <v-text-field v-model="model.seo.title" counter="60" label="عنوان در گوگل (خالی = عنوان کلاس)" outlined />
               <v-textarea
                 v-model="model.seo.description"
@@ -439,13 +448,27 @@
                 <div class="ip-google__t">{{ model.seo.title || model.title + ' | آموزال' }}</div>
                 <div class="caption grey--text text--darken-1">{{ model.seo.description || model.summary }}</div>
               </div>
-            </v-card>
+            </section>
           </v-tab-item>
         </v-tabs-items>
-      </v-col>
+      </div>
 
-      <v-col cols="12" md="4">
-        <v-card class="rounded-xl pa-4 mb-4" flat>
+      <aside class="cw__side">
+        <section class="cw__card cw__ready">
+          <div class="cw__ch">
+            <h3>آماده‌ی انتشار؟</h3>
+            <span :class="['cw__chip', { ok: readyCount === ready.length }]"
+              >{{ fa(readyCount) }} از {{ fa(ready.length) }}</span
+            >
+          </div>
+          <ul>
+            <li v-for="r in ready" :key="r.t" :class="{ ok: r.ok, opt: r.optional }">
+              <span>{{ r.ok ? '✓' : r.optional ? '–' : '!' }}</span>
+              <button type="button" @click="setTab(r.tab)">{{ r.t }}</button>
+            </li>
+          </ul>
+        </section>
+        <section class="cw__card">
           <h3 class="mb-3">ثبت‌نام به این فرم وصل است</h3>
           <div v-if="model.form" class="ip-form">
             <span class="ip-form__ic">ف</span>
@@ -453,14 +476,14 @@
               <b>{{ model.form.title }}</b>
               <div class="caption grey--text">{{ priceLine }}</div>
             </div>
-            <a class="primary--text" @click="tab = 1">تغییر</a>
+            <a class="primary--text" @click="setTab(1)">تغییر</a>
           </div>
           <v-alert v-else dense text type="error" class="mb-0">
-            فرم ثبت‌نام وصل نیست. <a @click="tab = 1">انتخاب فرم</a>
+            فرم ثبت‌نام وصل نیست. <a @click="setTab(1)">انتخاب فرم</a>
           </v-alert>
-        </v-card>
+        </section>
 
-        <v-card v-if="preview" class="rounded-xl pa-4 mb-4" flat>
+        <section v-if="preview" class="cw__card">
           <h3 class="mb-3">وضعیت <span class="caption grey--text">(بعد از ذخیره به‌روز می‌شود)</span></h3>
           <div
             v-for="s in stateSteps"
@@ -474,9 +497,9 @@
               >— {{ preview.seats.taken }} از {{ preview.seats.capacity }} نفر</span
             >
           </div>
-        </v-card>
+        </section>
 
-        <v-card v-if="preview" class="rounded-xl overflow-hidden mb-4" flat>
+        <section v-if="preview" class="cw__card">
           <div class="pa-4 pb-2"><h3>پیش‌نمایش کارت</h3></div>
           <div class="ip-card">
             <div
@@ -499,9 +522,10 @@
               <v-chip class="mt-2" :color="colors[preview.state.key]" dark x-small>{{ preview.state.label }}</v-chip>
             </div>
           </div>
-        </v-card>
-      </v-col>
-    </v-row>
+        </section>
+        <GuidePanel v-if="!guideOff" :guide="guide" class="cw__guide" @close="guideOff = true" />
+      </aside>
+    </div>
 
     <LocationsDialog v-model="flag.locations" @changed="fetchLocations" />
   </div>
@@ -518,13 +542,38 @@ import ListEditor from '~/components/in-person/ListEditor';
 import GalleryEditor from '~/components/in-person/GalleryEditor';
 import FormPicker from '~/components/in-person/FormPicker';
 import LocationsDialog from '~/components/in-person/LocationsDialog';
+import GuidePanel from '~/components/panel/GuidePanel';
+
+const TAB_KEYS = ['info', 'register', 'content', 'media', 'seo'];
+// راهنمای کنار هر تب (کدام بخش سایت)
+const TAB_GUIDE = {
+  info: {
+    hl: ['calendar', 'cards'],
+    where: 'کارت کلاس، تقویم صفحه‌ی حضوری‌ها و بالای صفحه‌ی همین کلاس.',
+    changes: ['تاریخ و ساعت جلسه‌ها', 'موضوع (صفحه‌ی موضوع در سایت)', 'ظرفیت، مهلت و محل', 'مدرس'],
+    note: 'وضعیت کلاس (باز، رو به اتمام، تکمیل) از تاریخ‌ها و پرداخت‌های فرم خودکار حساب می‌شود.'
+  },
+  register: {
+    hl: ['cards'],
+    where: 'دکمه‌ی ثبت‌نام کارت و صفحه‌ی کلاس.',
+    note: 'قیمت از تنظیمات پرداخت همان فرم می‌آید؛ کلاس بدون فرم «ثبت‌نام به‌زودی» نشان می‌دهد.'
+  },
+  content: { hl: [], where: 'بخش‌های صفحه‌ی خود کلاس: برای چه کسانی، سرفصل، ویژگی‌ها، مدرس و سؤالات.' },
+  media: {
+    hl: ['cards', 'videos'],
+    where: 'پوستر روی کارت، تقویم و بالای صفحه‌ی کلاس؛ گالری و ویدیوها پایین صفحه‌ی کلاس.',
+    sizes: ['پوستر مربع ۱۰۸۰×۱۰۸۰']
+  },
+  seo: { hl: [], where: 'در نتیجه‌ی جستجوی گوگل و پیش‌نمایش لینک در شبکه‌های اجتماعی.' }
+};
 
 export default {
-  components: { datePicker, MediaInput, ListEditor, GalleryEditor, FormPicker, LocationsDialog },
+  components: { datePicker, MediaInput, ListEditor, GalleryEditor, FormPicker, LocationsDialog, GuidePanel },
   data: () => ({
     model: null,
     preview: null,
     tab: 0,
+    guideOff: false,
     locations: [],
     flag: { saving: false, locations: false },
     kinds: KINDS,
@@ -551,6 +600,49 @@ export default {
     return { title: this.model ? this.model.title : 'کلاس حضوری' };
   },
   computed: {
+    tabList() {
+      const m = this.model;
+      return [
+        { key: 'info', title: 'اطلاعات و زمان‌بندی' },
+        { key: 'register', title: 'ثبت‌نام و فرم', dot: !m.form_id && !m.register_url },
+        { key: 'content', title: 'محتوای صفحه' },
+        { key: 'media', title: 'عکس‌ها و ویدیوها', dot: !m.card_image },
+        { key: 'seo', title: 'سئو' }
+      ];
+    },
+    metaLine() {
+      const m = this.model;
+      const out = [];
+      const k = this.kinds.find((x) => x.value === m.kind);
+      if (k) out.push(k.text);
+      const t = this.topics.find((x) => x.value === m.topic);
+      if (t) out.push(t.text);
+      const n = (m.sessions || []).filter((x) => x.date).length;
+      if (n) out.push(`${this.fa(n)} جلسه`);
+      if (this.preview && this.preview.location) out.push(this.preview.location);
+      return out;
+    },
+    ready() {
+      const m = this.model;
+      return [
+        { t: 'عنوان و آدرس صفحه', ok: !!(m.title && m.slug), tab: 0 },
+        { t: 'موضوع', ok: !!m.topic, tab: 0 },
+        { t: 'تاریخ جلسه‌ها', ok: (m.sessions || []).some((x) => x.date), tab: 0 },
+        { t: 'محل برگزاری', ok: !!(m.location_id || (m.location_text || '').trim()), tab: 0 },
+        { t: 'مدرس', ok: (m.teachers || []).some((x) => (x.name || '').trim()), tab: 0 },
+        { t: 'فرم ثبت‌نام', ok: !!(m.form_id || m.register_url), tab: 1 },
+        { t: 'توضیح کوتاه', ok: !!(m.summary || '').trim(), tab: 0 },
+        { t: 'پوستر مربعی', ok: !!m.card_image, tab: 3 },
+        { t: 'گالری و ویدیوی نظرات (اختیاری)', ok: (m.gallery || []).length > 0, optional: true, tab: 3 }
+      ];
+    },
+    readyCount() {
+      return this.ready.filter((r) => r.ok).length;
+    },
+    guide() {
+      const g = TAB_GUIDE[this.tabList[this.tab].key] || {};
+      return { sketch: 'inperson', url: this.model.slug ? '/in-person/' + this.model.slug : '', ...g };
+    },
     priceLine() {
       const p = this.model.form && this.model.form.payment;
       if (!p || !p.enabled) return 'پرداخت این فرم خاموش است';
@@ -559,11 +651,30 @@ export default {
       return s;
     }
   },
+  watch: {
+    '$route.query.tab'() {
+      this.tab = this.tabFromQuery();
+    }
+  },
   created() {
+    this.tab = this.tabFromQuery();
     this.fetch();
     this.fetchLocations();
   },
   methods: {
+    fa(n) {
+      return Number(n).toLocaleString('fa-IR');
+    },
+    tabFromQuery() {
+      const i = TAB_KEYS.indexOf(this.$route.query.tab);
+      return i < 0 ? 0 : i;
+    },
+    setTab(i) {
+      this.tab = i;
+      const key = TAB_KEYS[i];
+      if ((this.$route.query.tab || 'info') !== key)
+        this.$router.replace({ query: { ...this.$route.query, tab: i ? key : undefined } });
+    },
     pair(a, b) {
       return [
         { key: 'title', label: a },
@@ -644,7 +755,16 @@ export default {
 };
 </script>
 
+<style lang="scss" scoped>
+@import '~/assets/scss/workspace';
+</style>
+
 <style scoped>
+.v-chip.v-chip.v-chip--outlined.ip-chip-on {
+  background: #111 !important;
+  border-color: #111 !important;
+  color: #fff !important;
+}
 .ip-form {
   display: flex;
   align-items: center;

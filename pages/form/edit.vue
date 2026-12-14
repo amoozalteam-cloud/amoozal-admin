@@ -1,46 +1,48 @@
 <template>
   <div>
-    <v-card class="pa-2 pa-md-4 rounded-xl mh-screen" flat>
+    <div>
       <div v-if="flag.loading" class="text-center pa-12">
         <v-progress-circular color="primary" indeterminate />
       </div>
 
       <template v-else-if="form">
-        <!-- سربرگ -->
-        <div class="d-flex align-center flex-wrap mb-4" style="gap: 12px">
-          <nuxt-link class="grey--text" to="/form">فرم‌ها ›</nuxt-link>
-          <h2>{{ form.title || 'بدون عنوان' }}</h2>
-          <v-chip :color="status.color" :outlined="serverStatus === 'draft'" dark small>{{ status.text }}</v-chip>
-          <span v-if="dirty" class="caption warning--text text--darken-2">تغییرات ذخیره نشده</span>
-          <v-spacer />
-          <div class="tabs">
-            <span :class="{ on: tab === 'questions' }" @click="tab = 'questions'">سؤال‌ها</span>
-            <span :class="{ on: tab === 'settings' }" @click="tab = 'settings'">تنظیمات فرم</span>
-            <nuxt-link :to="{ path: '/form/responses', query: { id: form.id } }">پاسخ‌ها</nuxt-link>
-          </div>
-          <v-spacer />
-          <v-btn
-            :disabled="flag.saving"
-            :loading="flag.saving && !flag.publishing"
-            depressed
-            outlined
-            rounded
-            @click="save()"
-          >
-            ذخیره
-          </v-btn>
-          <v-btn
-            v-if="serverStatus !== 'published'"
-            :disabled="flag.saving"
-            :loading="flag.publishing"
-            color="primary"
-            depressed
-            rounded
-            @click="save(true)"
-          >
-            ذخیره و انتشار
-          </v-btn>
-        </div>
+        <!-- سربرگ (مشترک با صفحه‌ی پاسخ‌ها) -->
+        <FormHead
+          :active="tab"
+          :form="form"
+          :published="serverStatus === 'published'"
+          :status-text="status.text"
+          @tab="tab = $event"
+        >
+          <template #meta>
+            <span v-if="dirty" class="dirty">تغییرات ذخیره نشده</span>
+          </template>
+          <template #actions>
+            <v-btn
+              :disabled="flag.saving"
+              :loading="flag.saving && !flag.publishing"
+              class="ml-2"
+              depressed
+              outlined
+              rounded
+              @click="save()"
+            >
+              <v-icon small>mdi-content-save-outline</v-icon><span class="mr-1">ذخیره</span>
+            </v-btn>
+            <v-btn
+              v-if="serverStatus !== 'published'"
+              :disabled="flag.saving"
+              :loading="flag.publishing"
+              color="black"
+              dark
+              depressed
+              rounded
+              @click="save(true)"
+            >
+              ذخیره و انتشار
+            </v-btn>
+          </template>
+        </FormHead>
 
         <!-- سؤال‌ها -->
         <div v-show="tab === 'questions'" class="d-flex align-start" style="gap: 18px">
@@ -71,11 +73,12 @@
         <!-- تنظیمات -->
         <FormSettings v-show="tab === 'settings'" :form="form" />
       </template>
-    </v-card>
+    </div>
   </div>
 </template>
 
 <script>
+import FormHead from '~/components/form-builder/FormHead';
 import FormSettings from '~/components/form-builder/FormSettings';
 import PhonePreview from '~/components/form-builder/PhonePreview';
 import QuestionEditor from '~/components/form-builder/QuestionEditor';
@@ -194,7 +197,7 @@ function starterQuestions(title) {
 }
 
 export default {
-  components: { FormSettings, PhonePreview, QuestionEditor, QuestionList },
+  components: { FormHead, FormSettings, PhonePreview, QuestionEditor, QuestionList },
   beforeRouteLeave(to, from, next) {
     if (this.dirty && !window.confirm('تغییرات ذخیره نشده‌اند. از صفحه خارج می‌شوید؟')) return next(false);
     next();
@@ -227,6 +230,7 @@ export default {
   },
   mounted() {
     window.addEventListener('beforeunload', this.onUnload);
+    if (this.$route.query.tab === 'settings') this.tab = 'settings';
     this.load();
   },
   beforeDestroy() {
@@ -406,6 +410,10 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.dirty {
+  color: #b26a00;
+  font-size: 12px;
+}
 .tabs {
   display: flex;
   gap: 4px;
