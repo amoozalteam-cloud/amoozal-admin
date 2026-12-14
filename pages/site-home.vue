@@ -37,144 +37,224 @@
         <v-tab-item>
           <v-row>
             <v-col cols="12" md="8">
-              <h4 class="mb-3">متن بالای صفحه</h4>
-              <v-text-field v-model="m.hero.kicker" dense label="برچسب کوچک بالای تیتر" outlined />
-              <v-row dense>
-                <v-col cols="12" sm="4"
-                  ><v-text-field v-model="m.hero.line1" dense label="خط اول تیتر" outlined
-                /></v-col>
-                <v-col cols="12" sm="4"
-                  ><v-text-field v-model="m.hero.line2_light" dense label="خط دوم: کلمه‌ی نازک" outlined
-                /></v-col>
-                <v-col cols="12" sm="4"
-                  ><v-text-field v-model="m.hero.line2" dense label="خط دوم: بقیه (پررنگ)" outlined
-                /></v-col>
-              </v-row>
-              <v-textarea v-model="m.hero.lead" auto-grow dense label="توضیح" outlined rows="2" />
-              <v-row dense>
-                <v-col cols="12" sm="6"
-                  ><v-text-field v-model="m.hero.cta1_text" dense label="دکمه‌ی اول: متن" outlined
-                /></v-col>
-                <v-col cols="12" sm="6"
-                  ><v-text-field v-model="m.hero.cta1_url" class="latin" dense label="دکمه‌ی اول: لینک" outlined
-                /></v-col>
-                <v-col cols="12" sm="6"
-                  ><v-text-field v-model="m.hero.cta2_text" dense label="دکمه‌ی دوم: متن" outlined
-                /></v-col>
-                <v-col cols="12" sm="6"
-                  ><v-text-field v-model="m.hero.cta2_url" class="latin" dense label="دکمه‌ی دوم: لینک" outlined
-                /></v-col>
-              </v-row>
-              <div class="caption grey--text mt-n2 mb-4">
-                لینک دکمه‌ی اول «#fh-paths» یعنی پایین رفتن تا «مسیرهای فشن».
-              </div>
-
-              <v-divider class="mb-4" />
-              <h4 class="mb-1">عکس داخل فلش</h4>
-              <div class="caption grey--text mb-3">
-                ۴:۵، حداقل ۱۲۰۰×۱۵۰۰، بدون چهره و نوشته. اگر چند عکس باشد، هر روز یکی نشان داده می‌شود.
-              </div>
-              <div v-for="(img, i) in m.hero.images" :key="'h' + i" class="d-flex align-start mb-3">
-                <MediaInput
-                  v-model="m.hero.images[i]"
-                  :site-base="siteBase"
-                  :upload-url="mediaUrl"
-                  class="flex-grow-1"
-                  :label="'عکس ' + (i + 1)"
-                />
-                <v-btn class="mt-6" color="error" icon small @click="m.hero.images.splice(i, 1)"
-                  ><v-icon small>mdi-close</v-icon></v-btn
-                >
-              </div>
-              <v-btn class="mb-6" depressed rounded small @click="m.hero.images.push('')">
-                <v-icon small>mdi-image-plus</v-icon><span class="mr-1">افزودن عکس</span>
-              </v-btn>
-
-              <v-divider class="mb-4" />
-              <h4 class="mb-3">کارت روی عکس</h4>
-              <div class="sh-modes mb-4">
+              <h4 class="mb-3">شکل بالای صفحه</h4>
+              <div class="sh-modes mb-6">
                 <button
-                  v-for="o in cardModes"
+                  v-for="o in heroModes"
                   :key="o.value"
                   type="button"
-                  :class="['sh-mode', { on: m.hero.card.mode === o.value }]"
-                  @click="m.hero.card.mode = o.value"
+                  :class="['sh-mode', { on: m.hero.mode === o.value }]"
+                  @click="m.hero.mode = o.value"
                 >
                   <b>{{ o.text }}</b
                   ><small>{{ o.hint }}</small>
                 </button>
               </div>
-              <template v-if="m.hero.card.mode === 'manual'">
-                <v-autocomplete
-                  v-model="cardPick"
-                  :items="cardItems"
-                  :loading="searching"
-                  :search-input.sync="cardSearch"
-                  dense
-                  hide-no-data
-                  item-text="title"
-                  label="جستجو در دوره‌ها، پکیج‌ها و کلاس‌های حضوری"
-                  no-filter
-                  outlined
-                  prepend-inner-icon="mdi-magnify"
-                  return-object
-                >
-                  <template #item="{ item }">
-                    <div class="d-flex align-center py-1">
-                      <img v-if="item.image" :src="item.image" alt="" class="sh-thumb ml-2" />
-                      <div>
-                        <div>{{ item.title }}</div>
-                        <div class="caption grey--text">
-                          {{ typeLabel(item.type)
-                          }}<template v-if="item.meta && item.meta.length"> · {{ item.meta.join(' · ') }}</template>
-                        </div>
-                      </div>
-                    </div>
-                  </template>
-                </v-autocomplete>
-                <div v-if="cardItem" class="sh-pick mb-4">
-                  <img v-if="cardItem.image" :src="cardItem.image" alt="" />
-                  <div>
-                    <b>{{ cardItem.title }}</b>
-                    <small>{{ typeLabel(cardItem.type) }} · {{ (cardItem.meta || []).join(' · ') }}</small>
+
+              <template v-if="m.hero.mode === 'slider'">
+                <h4 class="mb-1">پوسترهای اسلایدر</h4>
+                <div class="caption grey--text mb-4">
+                  هر پوستر ۳ ثانیه می‌ماند و روی آن متن یا دکمه‌ای اضافه نمی‌شود؛ با زدن پوستر لینکش باز می‌شود. دسکتاپ:
+                  افقی ۵ به ۲ (مثلاً ۱۹۲۰×۷۶۸). موبایل: مربع ۱۰۸۰×۱۰۸۰ (اگر نگذارید، همان پوستر دسکتاپ). بدون پوستر،
+                  پوستر مربعی کلاس‌های با ثبت‌نام باز خودکار نشان داده می‌شود.
+                </div>
+                <div v-for="(sl, i) in m.hero.slides" :key="'sl' + i" class="sh-slide mb-4">
+                  <div class="d-flex align-center mb-2">
+                    <b class="flex-grow-1">پوستر {{ i + 1 }}</b>
+                    <v-btn :disabled="i === 0" icon small @click="move(m.hero.slides, i, -1)"
+                      ><v-icon small>mdi-arrow-up</v-icon></v-btn
+                    >
+                    <v-btn :disabled="i === m.hero.slides.length - 1" icon small @click="move(m.hero.slides, i, 1)"
+                      ><v-icon small>mdi-arrow-down</v-icon></v-btn
+                    >
+                    <v-btn color="error" icon small @click="m.hero.slides.splice(i, 1)"
+                      ><v-icon small>mdi-close</v-icon></v-btn
+                    >
                   </div>
-                  <v-spacer />
-                  <v-chip
-                    v-if="cardItem.type === 'in_person'"
-                    :color="cardItem.open ? 'teal' : 'grey'"
-                    outlined
-                    small
-                    >{{ cardItem.label }}</v-chip
+                  <v-row dense>
+                    <v-col cols="12" sm="6">
+                      <MediaInput
+                        v-model="sl.image"
+                        :site-base="siteBase"
+                        :upload-url="mediaUrl"
+                        label="پوستر دسکتاپ (۵:۲)"
+                      />
+                    </v-col>
+                    <v-col cols="12" sm="6">
+                      <MediaInput
+                        v-model="sl.image_mobile"
+                        :site-base="siteBase"
+                        :upload-url="mediaUrl"
+                        label="پوستر موبایل (مربع، اختیاری)"
+                      />
+                    </v-col>
+                    <v-col cols="12" sm="6"
+                      ><v-text-field
+                        v-model="sl.url"
+                        class="latin"
+                        dense
+                        hint="مثلاً ‎/in-person/workshop-fashion-styling-closet"
+                        label="لینک"
+                        outlined
+                        persistent-hint
+                    /></v-col>
+                    <v-col cols="12" sm="6"
+                      ><v-text-field v-model="sl.title" dense label="نام پوستر (برای گوگل و نابینایان)" outlined
+                    /></v-col>
+                  </v-row>
+                </div>
+                <v-btn
+                  v-if="m.hero.slides.length < 10"
+                  class="mb-6"
+                  depressed
+                  rounded
+                  small
+                  @click="m.hero.slides.push({ image: '', image_mobile: '', url: '', title: '' })"
+                >
+                  <v-icon small>mdi-image-plus</v-icon><span class="mr-1">افزودن پوستر</span>
+                </v-btn>
+              </template>
+
+              <template v-else>
+                <h4 class="mb-3">متن بالای صفحه</h4>
+                <v-text-field v-model="m.hero.kicker" dense label="برچسب کوچک بالای تیتر" outlined />
+                <v-row dense>
+                  <v-col cols="12" sm="4"
+                    ><v-text-field v-model="m.hero.line1" dense label="خط اول تیتر" outlined
+                  /></v-col>
+                  <v-col cols="12" sm="4"
+                    ><v-text-field v-model="m.hero.line2_light" dense label="خط دوم: کلمه‌ی نازک" outlined
+                  /></v-col>
+                  <v-col cols="12" sm="4"
+                    ><v-text-field v-model="m.hero.line2" dense label="خط دوم: بقیه (پررنگ)" outlined
+                  /></v-col>
+                </v-row>
+                <v-textarea v-model="m.hero.lead" auto-grow dense label="توضیح" outlined rows="2" />
+                <v-row dense>
+                  <v-col cols="12" sm="6"
+                    ><v-text-field v-model="m.hero.cta1_text" dense label="دکمه‌ی اول: متن" outlined
+                  /></v-col>
+                  <v-col cols="12" sm="6"
+                    ><v-text-field v-model="m.hero.cta1_url" class="latin" dense label="دکمه‌ی اول: لینک" outlined
+                  /></v-col>
+                  <v-col cols="12" sm="6"
+                    ><v-text-field v-model="m.hero.cta2_text" dense label="دکمه‌ی دوم: متن" outlined
+                  /></v-col>
+                  <v-col cols="12" sm="6"
+                    ><v-text-field v-model="m.hero.cta2_url" class="latin" dense label="دکمه‌ی دوم: لینک" outlined
+                  /></v-col>
+                </v-row>
+                <div class="caption grey--text mt-n2 mb-4">
+                  لینک دکمه‌ی اول «#fh-paths» یعنی پایین رفتن تا «مسیرهای فشن».
+                </div>
+
+                <v-divider class="mb-4" />
+                <h4 class="mb-1">عکس داخل فلش</h4>
+                <div class="caption grey--text mb-3">
+                  ۴:۵، حداقل ۱۲۰۰×۱۵۰۰، بدون چهره و نوشته. اگر چند عکس باشد، هر روز یکی نشان داده می‌شود.
+                </div>
+                <div v-for="(img, i) in m.hero.images" :key="'h' + i" class="d-flex align-start mb-3">
+                  <MediaInput
+                    v-model="m.hero.images[i]"
+                    :site-base="siteBase"
+                    :upload-url="mediaUrl"
+                    class="flex-grow-1"
+                    :label="'عکس ' + (i + 1)"
+                  />
+                  <v-btn class="mt-6" color="error" icon small @click="m.hero.images.splice(i, 1)"
+                    ><v-icon small>mdi-close</v-icon></v-btn
                   >
                 </div>
-                <v-row dense>
-                  <v-col cols="12" sm="6">
-                    <v-text-field
-                      v-model="m.hero.card.label"
-                      dense
-                      hint="خالی = خودکار (مثلاً وضعیت ثبت‌نام کلاس)"
-                      label="برچسب کارت"
+                <v-btn class="mb-6" depressed rounded small @click="m.hero.images.push('')">
+                  <v-icon small>mdi-image-plus</v-icon><span class="mr-1">افزودن عکس</span>
+                </v-btn>
+
+                <v-divider class="mb-4" />
+                <h4 class="mb-3">کارت روی عکس</h4>
+                <div class="sh-modes mb-4">
+                  <button
+                    v-for="o in cardModes"
+                    :key="o.value"
+                    type="button"
+                    :class="['sh-mode', { on: m.hero.card.mode === o.value }]"
+                    @click="m.hero.card.mode = o.value"
+                  >
+                    <b>{{ o.text }}</b
+                    ><small>{{ o.hint }}</small>
+                  </button>
+                </div>
+                <template v-if="m.hero.card.mode === 'manual'">
+                  <v-autocomplete
+                    v-model="cardPick"
+                    :items="cardItems"
+                    :loading="searching"
+                    :search-input.sync="cardSearch"
+                    dense
+                    hide-no-data
+                    item-text="title"
+                    label="جستجو در دوره‌ها، پکیج‌ها و کلاس‌های حضوری"
+                    no-filter
+                    outlined
+                    prepend-inner-icon="mdi-magnify"
+                    return-object
+                  >
+                    <template #item="{ item }">
+                      <div class="d-flex align-center py-1">
+                        <img v-if="item.image" :src="item.image" alt="" class="sh-thumb ml-2" />
+                        <div>
+                          <div>{{ item.title }}</div>
+                          <div class="caption grey--text">
+                            {{ typeLabel(item.type)
+                            }}<template v-if="item.meta && item.meta.length"> · {{ item.meta.join(' · ') }}</template>
+                          </div>
+                        </div>
+                      </div>
+                    </template>
+                  </v-autocomplete>
+                  <div v-if="cardItem" class="sh-pick mb-4">
+                    <img v-if="cardItem.image" :src="cardItem.image" alt="" />
+                    <div>
+                      <b>{{ cardItem.title }}</b>
+                      <small>{{ typeLabel(cardItem.type) }} · {{ (cardItem.meta || []).join(' · ') }}</small>
+                    </div>
+                    <v-spacer />
+                    <v-chip
+                      v-if="cardItem.type === 'in_person'"
+                      :color="cardItem.open ? 'teal' : 'grey'"
                       outlined
-                      persistent-hint
-                    />
-                  </v-col>
-                  <v-col cols="12" sm="6">
-                    <v-text-field
-                      v-model="m.hero.card.until"
-                      class="latin"
-                      dense
-                      hint="مثلاً 2026-12-16 — بعدش کارت خودکار می‌شود"
-                      label="نمایش تا تاریخ (میلادی، اختیاری)"
-                      outlined
-                      persistent-hint
-                      placeholder="YYYY-MM-DD"
-                    />
-                  </v-col>
-                </v-row>
+                      small
+                      >{{ cardItem.label }}</v-chip
+                    >
+                  </div>
+                  <v-row dense>
+                    <v-col cols="12" sm="6">
+                      <v-text-field
+                        v-model="m.hero.card.label"
+                        dense
+                        hint="خالی = خودکار (مثلاً وضعیت ثبت‌نام کلاس)"
+                        label="برچسب کارت"
+                        outlined
+                        persistent-hint
+                      />
+                    </v-col>
+                    <v-col cols="12" sm="6">
+                      <v-text-field
+                        v-model="m.hero.card.until"
+                        class="latin"
+                        dense
+                        hint="مثلاً 2026-12-16 — بعدش کارت خودکار می‌شود"
+                        label="نمایش تا تاریخ (میلادی، اختیاری)"
+                        outlined
+                        persistent-hint
+                        placeholder="YYYY-MM-DD"
+                      />
+                    </v-col>
+                  </v-row>
+                </template>
               </template>
             </v-col>
 
-            <v-col cols="12" md="4">
+            <v-col v-if="m.hero.mode !== 'slider'" cols="12" md="4">
               <div class="sh-prev">
                 <div class="caption grey--text mb-2">پیش‌نمایش</div>
                 <div class="sh-prev__k">{{ m.hero.kicker || defaults.hero.kicker }}</div>
@@ -397,6 +477,10 @@ export default {
     searching: false,
     siteBase: SITE_BASE,
     mediaUrl: SITE_MEDIA(),
+    heroModes: [
+      { value: 'flash', text: 'فلش', hint: 'متن و دکمه + عکس داخل فلش' },
+      { value: 'slider', text: 'اسلایدی', hint: 'فقط پوسترها، هر کدام ۳ ثانیه' }
+    ],
     cardModes: [
       { value: 'auto', text: 'خودکار', hint: 'نزدیک‌ترین کلاس با ثبت‌نام باز' },
       { value: 'manual', text: 'انتخاب دستی', hint: 'یک دوره‌ی آنلاین، پکیج یا کلاس' },
@@ -484,6 +568,13 @@ export default {
           faq_ids: h.faq_ids || []
         };
         if (!this.m.hero.images || !this.m.hero.images.length) this.m.hero.images = d.hero.images;
+        if (this.m.hero.mode !== 'slider') this.m.hero.mode = 'flash';
+        this.m.hero.slides = (this.m.hero.slides || []).map((x) => ({
+          image: x.image || '',
+          image_mobile: x.image_mobile || '',
+          url: x.url || '',
+          title: x.title || ''
+        }));
         delete this.m.hero.image_urls;
         delete this.m.hero.card_item;
         this.cardItem = (h.hero && h.hero.card_item) || null;
@@ -519,6 +610,14 @@ export default {
         hero: {
           ...h,
           images: (h.images || []).filter((x) => x),
+          slides: (h.slides || [])
+            .filter((x) => x.image)
+            .map((x) => ({
+              image: x.image,
+              image_mobile: x.image_mobile || null,
+              url: x.url || null,
+              title: x.title || null
+            })),
           card:
             h.card.mode === 'manual'
               ? {
@@ -539,6 +638,13 @@ export default {
       };
     },
     async save() {
+      if (
+        this.m.hero.mode === 'slider' &&
+        (this.m.hero.slides || []).some((x) => !x.image && (x.url || x.image_mobile))
+      ) {
+        this.tab = 0;
+        return this.$toast.error('هر پوستر اسلایدر عکس دسکتاپ لازم دارد');
+      }
       if (this.m.hero.card.mode === 'manual' && !this.m.hero.card.id) {
         this.tab = 0;
         return this.$toast.error('برای کارت روی عکس یک دوره یا کلاس انتخاب کنید');
@@ -558,6 +664,11 @@ export default {
 </script>
 
 <style scoped>
+.sh-slide {
+  border: 1px solid #e9e4dc;
+  border-radius: 12px;
+  padding: 12px 14px 4px;
+}
 .sh-modes {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

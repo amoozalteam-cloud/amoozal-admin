@@ -46,6 +46,7 @@ export const emptyClass = () => ({
   capacity: null,
   seats_taken_manual: 0,
   registration_deadline: null,
+  urgency: 'both',
   form_id: null,
   consult_form_id: null,
   register_url: '',

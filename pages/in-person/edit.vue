@@ -168,6 +168,15 @@
                   />
                   <div class="caption grey--text mt-1">پایان ثبت‌نام — خالی بماند: شب قبل از جلسه‌ی اول</div>
                 </v-col>
+                <v-col cols="12">
+                  <div class="body-2 mb-2">در صفحه و کارت کلاس نشان داده شود</div>
+                  <v-btn-toggle v-model="model.urgency" color="primary" dense mandatory>
+                    <v-btn value="both" small>صندلی باقی‌مانده + مهلت ثبت‌نام</v-btn>
+                    <v-btn value="seats" small>فقط صندلی باقی‌مانده</v-btn>
+                    <v-btn value="deadline" small>فقط مهلت ثبت‌نام</v-btn>
+                    <v-btn value="none" small>هیچ‌کدام</v-btn>
+                  </v-btn-toggle>
+                </v-col>
                 <v-col cols="12" md="6">
                   <v-select
                     v-model="model.location_id"
