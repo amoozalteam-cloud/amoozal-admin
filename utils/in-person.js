@@ -5,6 +5,17 @@ export const KINDS = [
   { value: 'mini', text: 'مینی‌مستر' },
   { value: 'talk', text: 'نشست' }
 ];
+// موضوع فشن کلاس: کلاس در صفحه‌ی همان موضوع در سایت (amoozal.com/path/<کلید>) کنار دوره‌های آنلاین نشان داده می‌شود.
+// همان لیست config/in_person.php (topics) در API.
+export const TOPICS = [
+  { value: 'design', text: 'طراحی لباس' },
+  { value: 'illustration', text: 'تصویرسازی فشن' },
+  { value: 'pattern', text: 'الگو و دوخت' },
+  { value: 'styling', text: 'استایلینگ' },
+  { value: 'marketing', text: 'مارکتینگ و برندینگ' },
+  { value: 'business', text: 'کسب‌وکار فشن' },
+  { value: 'ai', text: 'فناوری و AI در فشن' }
+];
 export const MODES = [
   { value: 'auto', text: 'خودکار (از روی تاریخ و ظرفیت)' },
   { value: 'pre', text: 'پیش‌ثبت‌نام' },
@@ -47,6 +58,7 @@ export const emptyClass = () => ({
   seats_taken_manual: 0,
   registration_deadline: null,
   urgency: 'both',
+  topic: null,
   form_id: null,
   consult_form_id: null,
   register_url: '',

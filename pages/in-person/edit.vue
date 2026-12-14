@@ -53,6 +53,17 @@
                 <v-col cols="12" md="6">
                   <v-select v-model="model.format" :items="formats" label="نوع برگزاری" outlined />
                 </v-col>
+                <v-col cols="12" md="6">
+                  <v-select
+                    v-model="model.topic"
+                    :items="topics"
+                    clearable
+                    label="موضوع"
+                    hint="کلاس در صفحه‌ی همین موضوع در سایت، کنار دوره‌های آنلاین آن نشان داده می‌شود"
+                    persistent-hint
+                    outlined
+                  />
+                </v-col>
                 <v-col cols="12">
                   <div class="caption mb-1">نوع</div>
                   <v-chip-group v-model="model.kind" active-class="black white--text" mandatory>
@@ -500,7 +511,7 @@
 <script>
 import datePicker from 'vue-persian-datetime-picker';
 import { IN_PERSON, IN_PERSON_LOCATION } from '~/api';
-import { KINDS, MODES, STATE_COLORS, emptyClass } from '~/utils/in-person';
+import { KINDS, MODES, STATE_COLORS, TOPICS, emptyClass } from '~/utils/in-person';
 import { SITE_BASE } from '~/utils/form-builder';
 import MediaInput from '~/components/in-person/MediaInput';
 import ListEditor from '~/components/in-person/ListEditor';
@@ -517,6 +528,7 @@ export default {
     locations: [],
     flag: { saving: false, locations: false },
     kinds: KINDS,
+    topics: TOPICS,
     modes: MODES,
     colors: STATE_COLORS,
     site: SITE_BASE,
