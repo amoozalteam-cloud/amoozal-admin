@@ -90,3 +90,8 @@ export const SITE_BANNERS = () => '/admin/site-banners';
 export const SITE_PROMO = () => '/admin/site-promo';
 export const SITE_TOPICS = () => '/admin/site-topics';
 export const PUBLIC_DEPARTMENTS = () => '/shared/department';
+
+// ویدیوهای دوره (آپلود از پنل) و سرفصل‌ها
+export const VIDEO_UPLOAD = (payload = '') => `/admin/video-upload/${payload}`;
+export const COURSE_CURRICULUM = (courseId, rest = '') => `/admin/course/${courseId}/curriculum${rest}`;
+export const CURRICULUM = (rest = '') => `/admin/curriculum/${rest}`;

@@ -597,7 +597,7 @@ export const SITE_MAP = [
     sketch: 'course',
     parts: [
       { t: 'عنوان، ویدیو و ویژگی‌ها', to: '/course', k: 'hero' },
-      { t: 'سرفصل‌ها', to: '/course', k: 'syllabus' },
+      { t: 'فصل‌ها و ویدیوها', to: '/course', k: 'syllabus' },
       { t: 'مدرس', to: '/teacher', k: 'teachers' },
       { t: 'سؤالات', to: '/faq', k: 'faq' },
       { t: 'ثبت‌نام و قیمت', to: '/course', k: 'register' }

@@ -143,16 +143,14 @@
                   @uploaded="setMedia"
                 />
               </div>
-              <v-text-field
-                v-model="model.intro_video_arvan_uuid"
-                :rules="req"
-                class="mt-4"
-                dir="ltr"
-                hint="شناسه‌ی ویدیو در آروان؛ بالای صفحه‌ی دوره پخش می‌شود"
-                label="ویدیوی معرفی (UUID آروان)"
-                outlined
-                persistent-hint
-              />
+              <div class="cc-intro mt-4">
+                <v-icon :color="model.intro_video_arvan_uuid ? '#0f6b52' : '#a86400'">mdi-play-circle-outline</v-icon>
+                <span>{{ model.intro_video_arvan_uuid ? 'ویدیوی معرفی دارد' : 'ویدیوی معرفی ندارد' }}</span>
+                <v-btn depressed rounded small :disabled="isNew" @click="setTab('videos')">
+                  {{ model.intro_video_arvan_uuid ? 'عوض کردن' : 'آپلود ویدیوی معرفی' }}
+                </v-btn>
+                <small v-if="isNew">بعد از اولین ذخیره‌ی دوره</small>
+              </div>
               <v-expansion-panels class="mt-4" flat>
                 <v-expansion-panel class="cw__adv">
                   <v-expansion-panel-header
@@ -356,27 +354,13 @@
             <section class="cw__card">
               <div class="cw__ch">
                 <h3>فصل‌ها</h3>
-                <small>به ترتیب؛ ویدیو، مطالعه و امتحان هر فصل در «بانک محتوا ← فصل‌ها» ساخته می‌شود</small>
+                <small>
+                  {{ model.seasons.length ? fa(model.seasons.length) + ' فصل' : 'هنوز فصلی ندارد' }} · آپلود ویدیو،
+                  فصل‌بندی و ترتیب در تب «فصل‌ها و ویدیوها»
+                </small>
               </div>
-              <SeasonAutocomplete
-                v-for="(s, i) in model.seasons"
-                :key="'s' + i + listKey"
-                v-model="model.seasons[i]"
-                :editMode="!isNew"
-                :source="s"
-                class="mb-3"
-                @minus="removeAt('seasons', i)"
-              />
-              <v-btn
-                depressed
-                rounded
-                small
-                @click="model.seasons.push({ season_id: null, order: model.seasons.length + 1 })"
-              >
-                <v-icon left small>mdi-plus</v-icon>افزودن فصل
-              </v-btn>
-              <v-btn class="mr-2" depressed rounded small text to="/learn/season">
-                <v-icon left small>mdi-open-in-new</v-icon>ساخت فصل تازه
+              <v-btn depressed rounded small :disabled="isNew" @click="setTab('videos')">
+                <v-icon left small>mdi-play-box-multiple-outline</v-icon>رفتن به فصل‌ها و ویدیوها
               </v-btn>
             </section>
             <section class="cw__card">
@@ -467,7 +451,13 @@
 
         <!-- تب‌هایی که همان صفحه‌های قبلی‌اند -->
         <div v-if="!formTab && !isNew" :key="tab" class="cw__embed">
-          <component :is="embedded" embedded />
+          <CwCurriculum
+            v-if="tab === 'videos'"
+            :course-id="id"
+            @seasons="model.seasons = $event"
+            @intro="model.intro_video_arvan_uuid = $event"
+          />
+          <component :is="embedded" v-else-if="embedded" embedded />
           <InviteList v-if="tab === 'students'" class="mt-4" embedded />
         </div>
       </div>
@@ -495,12 +485,12 @@
 
 <script>
 import CwImage from '~/components/course/CwImage';
+import CwCurriculum from '~/components/course/CwCurriculum';
 import GuidePanel from '~/components/panel/GuidePanel';
 import TeacherAutocomplete from '~/components/shared/TeacherAutocomplete';
 import TagAutocomplete from '~/components/shared/TagAutocomplete';
 import PropertyAutocomplete from '~/components/shared/PropertyAutocomplete';
 import PrerequisiteAutocomplete from '~/components/shared/PrerequisiteAutocomplete';
-import SeasonAutocomplete from '~/components/shared/SeasonAutocomplete';
 import QuestionBoxAutocomplete from '~/components/shared/QuestionBoxAutocomplete';
 import Faq from '~/components/faq';
 import CategoryMixin from '~/utils/category.mixin';
@@ -573,6 +563,18 @@ const TAB_GUIDE = {
     note: 'تغییرها بعد از «ذخیره» حداکثر یک دقیقه بعد روی سایت دیده می‌شوند.'
   },
   text: { hl: ['about'], where: 'بخش «درباره‌ی دوره»، خانه‌های ویژگی بالای صفحه و باکس‌های «چه فرقی…».' },
+  videos: {
+    hl: ['syllabus', 'hero'],
+    where: 'فصل‌ها و جلسه‌های صفحه‌ی دوره و صفحه‌ی تماشای دانشجو؛ ویدیوی معرفی بالای صفحه‌ی دوره.',
+    changes: [
+      'آپلود ویدیو (تکی یا چندتایی)',
+      'اسم ویدیو و فصل',
+      'ترتیب و جای ویدیوها',
+      'رایگان بودن جلسه',
+      'ویدیوی معرفی'
+    ],
+    note: 'ویدیو بعد از آپلود خودکار آماده و روی هاست دانلود گذاشته می‌شود (برای هر ساعت ویدیو چند دقیقه). تا «آماده» نشده برای دانشجو پخش نمی‌شود.'
+  },
   syllabus: { hl: ['syllabus'], where: 'بخش «سرفصل‌ها» و دکمه‌ی دانلود سرفصل.' },
   faq: { hl: ['faq'], where: 'بخش «سؤالات» پایین صفحه‌ی دوره.' },
   seo: { hl: [], where: 'در نتیجه‌ی جستجوی گوگل و پیش‌نمایش لینک در شبکه‌های اجتماعی.' }
@@ -581,12 +583,12 @@ const TAB_GUIDE = {
 export default {
   components: {
     CwImage,
+    CwCurriculum,
     GuidePanel,
     TeacherAutocomplete,
     TagAutocomplete,
     PropertyAutocomplete,
     PrerequisiteAutocomplete,
-    SeasonAutocomplete,
     QuestionBoxAutocomplete,
     Faq,
     InviteList
@@ -680,7 +682,13 @@ export default {
       return [
         { key: 'info', title: 'اطلاعات اصلی' },
         { key: 'text', title: 'متن صفحه' },
-        { key: 'syllabus', title: 'سرفصل‌ها' },
+        {
+          key: 'videos',
+          title: 'فصل‌ها و ویدیوها',
+          needsId: true,
+          dot: !this.isNew && !this.model.seasons.length
+        },
+        { key: 'syllabus', title: 'متن و فایل سرفصل' },
         {
           key: 'register',
           title: 'ثبت‌نام و قیمت',
@@ -737,13 +745,13 @@ export default {
         { t: 'عنوان، دسته و سطح', ok: !!(m.header_title && m.category_id && m.level), tab: 'info' },
         { t: 'پوستر مربعی', ok: this.hasMedia('thumbnail_media'), tab: 'info' },
         { t: 'کاور صفحه', ok: this.hasMedia('header_media'), tab: 'info' },
-        { t: 'ویدیوی معرفی', ok: !!m.intro_video_arvan_uuid, tab: 'info' },
+        { t: 'ویدیوی معرفی', ok: !!m.intro_video_arvan_uuid, tab: 'videos' },
         { t: 'مدرس', ok: m.teachers.some((t) => t.teacher_profile_id || t.id), tab: 'info' },
         { t: 'متن درباره‌ی دوره', ok: !!(m.content_descriptions || '').trim(), tab: 'text' },
         {
           t: `سرفصل‌ها${m.seasons.length ? ` (${this.fa(m.seasons.length)} فصل)` : ''}`,
           ok: m.seasons.length > 0,
-          tab: 'syllabus'
+          tab: 'videos'
         },
         { t: 'نوع ثبت‌نام و قیمت', ok: m.course_sell_types.length > 0, tab: 'register' },
         { t: 'سؤالات (اختیاری)', ok: m.faqs.length > 0, optional: true, tab: 'faq' }
@@ -890,4 +898,16 @@ export default {
 
 <style lang="scss" scoped>
 @import '~/assets/scss/workspace';
+.cc-intro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border: 1px solid #e9e4dc;
+  border-radius: 12px;
+  small {
+    color: #6b6b6b;
+  }
+}
 </style>
