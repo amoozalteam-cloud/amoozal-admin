@@ -145,6 +145,9 @@
             <small class="cc__count">{{ fa(s.items.length) }} درس</small>
             <small v-if="s.shared" class="cc__shared">مشترک با {{ fa(s.shared) }} دوره‌ی دیگر</small>
             <v-spacer />
+            <v-btn x-small text class="cc__oldbtn" title="افزودن ویدیویی که قبلاً آپلود شده" @click="openOld(si)">
+              <v-icon x-small left>mdi-plus</v-icon>ویدیوی قبلی
+            </v-btn>
             <v-btn x-small icon :disabled="si === 0" title="بالاتر" @click="moveSeason(si, -1)"
               ><v-icon small>mdi-arrow-up</v-icon></v-btn
             >
@@ -266,6 +269,55 @@
         </v-list>
       </v-card>
     </v-dialog>
+    <!-- افزودن ویدیوی قبلی به یک فصل -->
+    <v-dialog v-model="oldDialog" max-width="600">
+      <v-card class="pa-4">
+        <h3 class="mb-1">افزودن ویدیوی قبلی</h3>
+        <p class="cc__hint mb-3">
+          به «{{ oldSeason !== null && cur.seasons[oldSeason] ? cur.seasons[oldSeason].title : '' }}» · همه‌ی ویدیوهای
+          آپلودشده (قدیمی و جدید). اسم یا شماره‌ی ویدیو را بنویسید.
+        </p>
+        <v-text-field
+          v-model="oldQ"
+          autofocus
+          dense
+          hide-details
+          outlined
+          placeholder="جستجوی اسم ویدیو"
+          @input="searchOld"
+        />
+        <v-list dense class="mt-2" max-height="400" style="overflow: auto">
+          <v-list-item
+            v-for="v in oldResults"
+            :key="'o' + v.id"
+            :disabled="inOldSeason(v.id) || !v.ready"
+            @click="addOld(v)"
+          >
+            <v-list-item-content>
+              <v-list-item-title>{{ v.title }}</v-list-item-title>
+              <v-list-item-subtitle>
+                <span>#{{ v.id }}</span>
+                <span v-if="v.duration"> · {{ clock(v.duration) }}</span>
+                <span v-if="v.courses.length"> · در: {{ v.courses.join('، ') }}</span>
+                <span v-else-if="v.seasons.length"> · فصل: {{ v.seasons.join('، ') }}</span>
+                <span v-else> · بدون فصل</span>
+                <span v-if="!v.published" class="cc__warn"> · منتشر نشده</span>
+                <span v-if="!v.ready" class="cc__warn"> · هنوز آماده نیست</span>
+              </v-list-item-subtitle>
+            </v-list-item-content>
+            <v-list-item-action>
+              <v-chip v-if="inOldSeason(v.id)" x-small>در همین فصل</v-chip>
+              <v-chip v-else-if="v.in_course" x-small outlined>در این دوره هست</v-chip>
+              <v-icon v-else small>mdi-plus</v-icon>
+            </v-list-item-action>
+          </v-list-item>
+          <p v-if="!oldResults.length && !oldLoading" class="cc__empty">ویدیویی پیدا نشد.</p>
+        </v-list>
+        <div class="text-left mt-2">
+          <v-btn small depressed rounded @click="oldDialog = false">تمام</v-btn>
+        </div>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
@@ -297,7 +349,12 @@ export default {
     attachDialog: false,
     seasonQ: '',
     seasonResults: [],
-    searchTimer: null
+    searchTimer: null,
+    oldDialog: false,
+    oldSeason: null,
+    oldQ: '',
+    oldResults: [],
+    oldLoading: false
   }),
   computed: {
     busy() {
@@ -588,6 +645,47 @@ export default {
           this.fail(e);
         }
       }, 250);
+    },
+    openOld(si) {
+      this.oldSeason = si;
+      this.oldDialog = true;
+      this.searchOld();
+    },
+    inOldSeason(id) {
+      const s = this.cur.seasons[this.oldSeason];
+      return !!s && s.items.some((it) => it.type === 'video' && it.id === id);
+    },
+    searchOld() {
+      clearTimeout(this.searchTimer);
+      this.oldLoading = true;
+      this.searchTimer = setTimeout(async () => {
+        try {
+          const { data } = await this.$axios.$get(CURRICULUM('videos'), {
+            params: { q: this.oldQ, course: this.courseId }
+          });
+          this.oldResults = data;
+        } catch (e) {
+          this.fail(e);
+        }
+        this.oldLoading = false;
+      }, 250);
+    },
+    addOld(v) {
+      const s = this.cur.seasons[this.oldSeason];
+      if (!s || this.inOldSeason(v.id)) return;
+      if (v.in_course && !confirm(`«${v.title}» در فصل دیگری از همین دوره هست. باز هم اضافه شود؟`)) return;
+      s.items.push({
+        type: 'video',
+        id: v.id,
+        title: v.title,
+        is_free: v.is_free,
+        duration: v.duration,
+        published: v.published,
+        upload: null
+      });
+      v.in_course = true;
+      this.save();
+      this.$toast.success('به فصل اضافه شد');
     },
     async attach(s) {
       try {
@@ -928,6 +1026,15 @@ export default {
   }
   &__other {
     color: $amz-mute;
+  }
+  &__hint {
+    font-size: 12px;
+    color: #6b6b6b;
+    line-height: 1.8;
+  }
+  &__oldbtn {
+    color: #444 !important;
+    letter-spacing: 0;
   }
   &__warn {
     color: $amz-amber-dark;
