@@ -291,3 +291,8 @@
 - **آدرس لینک کوتاه:** همان پنل قبلی `{API}/p/{key}` (live: `api.amoozal.ir/p/XXXXXX`؛ env `SHORT_LINK_BASE` برای عوض کردن، `config/marketing.php`). مسیر در `routes/web.php`: کلیک شمرده می‌شود، **302** (قبلاً 301 بود و مرورگر کش می‌کرد ← کلیک‌های بعدی شمرده نمی‌شد)، کلید ناموجود ← صفحه‌ی اصلی سایت (قبلاً خطای ۵۰۰). لینک‌های قدیمی پخش‌شده کار می‌کنند. پنل Blade قبلی (`admin/short_link`) هنوز هست.
 - **سایت (`utils/utm.js` ← `reportHit`):** وقتی کسی با `utm_source` وارد می‌شود، یک بار در هر نشست برای هر کمپین `sendBeacon` به `{$inPersonApiUrl}/api/v1/public_v1/utm-hit` (فرم ساده، بدون پیش‌پرواز CORS). روی staging به staging-api می‌رود. کلیک لینک کوتاهی که utm دارد هم چون به سایت می‌رسد در «کلیک utm» شمرده می‌شود.
 - کلیک‌ها از همین تاریخ شمرده می‌شوند؛ عددهای قبلی وجود ندارد.
+
+## خلوت کردن دیسک سرور — ۲۰۲۶-۱۲-۱۵ (پیش‌نیاز ویدیوها)
+- قبل: ۷۸G، ۸۹٪ پر، ۸.۶G خالی. بزرگ‌ها: `/srv/www/mag` ۱۶G (بلاگ وردپرس، دست نخورد)، `/var/lib/postgresql` ۶.۴G، `/var/log` ۳.۶G.
+- با تأیید صاحب پروژه پاک شد (حدود ۱۱G): `/root/amoozal-export`، `/root/quarantine-public` (بکاپ قدیمی عمومی‌شده‌ی دیتابیس + نصب‌کننده‌های VPN)، `/srv/www/com.amoozal-staging` (staging قدیمی) + `pm2 delete com.amoozal-staging`، لاگ‌های journal تا ۵۰۰M، دیتابیس `amoozal_staging_old_20261209`. (خروجی `df` بعد از پاک کردن هنوز دیده نشده.)
+- دست نخورده چون nginx هنوز به آن‌ها اشاره می‌کند (`sites-enabled/com.amoozal`، `com.amoozal-beta`، `com.amoozal.backup`): `com.amoozal` (سایت قدیمی قبل از GitHub، pm2 متوقف)، `com.amoozal.panel` ۱.۹G، `com.amoozal.v2` ۷۰۰M ← بعداً بررسی شود.
