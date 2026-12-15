@@ -104,7 +104,7 @@ export default {
       { t: 'کلاس حضوری', to: '/in-person' },
       { t: 'فرم', to: '/form' },
       { t: 'کد تخفیف', to: '/discount' },
-      { t: 'لینک utm', to: '/utm' }
+      { t: 'لینک‌ها و utm', to: '/utm' }
     ]
   }),
   head: () => ({ title: 'پیشخوان' }),
