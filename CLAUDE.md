@@ -312,6 +312,7 @@
 - **امنیت ✅:** `getVideo` حالا ویدیوی پولی را فقط اگر در یکی از فصل‌های همان دوره باشد می‌دهد؛ ویدیوی ناموجود ← 404. (`expired_at` هنوز چک نمی‌شود.)
 - **فاز ۲ (بعد از فعال شدن CORS پارس‌پک):** HLS قفل‌دار AES-128، playlist و کلید از API، واترمارک متحرک موبایل. آزمایش CORS: `https://staging-api.amoozal.com/video-check`؛ فایل‌های آزمایشی روی هاست: `php artisan video:check-host --clean`.
 - **۲۰۲۶-۱۲-۱۶:** پارس‌پک گفت CORS را فعال کرده، ولی `video:check-host --raw` روی staging هنوز هیچ هدر `Access-Control-*` نشان نداد (فقط Server/Content-Type/ETag/Accept-Ranges) ← دوباره از پشتیبانی پارس‌پک خواسته شد (همه‌ی مسیرها، Allow-Origin/Allow-Headers: Range/Expose-Headers، reload nginx).
+- **✅ CORS فعال شد (۲۰۲۶-۱۲-۱۶، بعد از تیکت دوم):** `video:check-host --raw` ← `Access-Control-Allow-Origin: *` روی 200 و 403؛ لینک امن همچنان کار می‌کند ← فاز ۲ (HLS قفل‌دار) آزاد است.
 - ⚠️ یک دیسک FTP سوم در `config/filesystems.php` به میزبان ناشناس (`dl10.dl14rakv…xyz`) اشاره می‌کند ← بررسی و حذف. کلید API آروان در `config/vod.php` و `ArvanVod.php` متن ثابت است.
 
 ## تصمیم انتشار (صاحب پروژه، ۲۰۲۶-۱۲-۱۶): اول همه‌چیز روی staging نهایی، بعد یکجا روی اصلی
