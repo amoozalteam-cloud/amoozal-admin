@@ -24,8 +24,8 @@ export default {
       const file = event.target.files[0];
       event.target.value = '';
       if (!file) return;
-      if (file.size > 5 * 1024 * 1024) {
-        this.$toast.error('حجم عکس حداکثر ۵ مگابایت');
+      if (file.size > 20 * 1024 * 1024) {
+        this.$toast.error('حجم عکس حداکثر ۲۰ مگابایت (سرور خودش سبکش می‌کند)');
         return;
       }
       this.loading = true;
