@@ -55,3 +55,10 @@ export function mediaName(v) {
   if (s.endsWith('/')) return '';
   return s.split('/').pop();
 }
+
+// ۴۲۰۰۰۰۰ ← «۴٫۲ مگ»، ۳۸۰۰۰۰ ← «۳۷۱ کیلوبایت»
+export function humanSize(bytes) {
+  const fa = (x) => String(x).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫');
+  if (bytes >= 1024 * 1024) return fa(Math.round((bytes / 1024 / 1024) * 10) / 10) + ' مگ';
+  return fa(Math.max(1, Math.round(bytes / 1024))) + ' کیلوبایت';
+}

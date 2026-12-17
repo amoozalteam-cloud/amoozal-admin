@@ -20,7 +20,7 @@
 </template>
 
 <script>
-import { fitImage, imageSize } from '~/utils/image-fit';
+import { fitImage, imageSize, humanSize } from '~/utils/image-fit';
 
 // یک عکس را به چند جای سرور می‌فرستد (مثلاً پوستر ← بندانگشتی دسکتاپ و موبایل)
 // targets: [{ field, action, form, max }]  ← خروجی: { field: اسم فایل }
@@ -59,8 +59,10 @@ export default {
       this.loading = true;
       try {
         const out = {};
+        let biggest = 0;
         for (const t of this.targets) {
           const f = await fitImage(file, t.max || 1024);
+          biggest = Math.max(biggest, f.size);
           const fd = new FormData();
           fd.append(t.form, f);
           const { data } = await this.$store.dispatch(`media/${t.action}`, fd);
@@ -68,6 +70,9 @@ export default {
         }
         this.preview = URL.createObjectURL(file);
         this.$emit('uploaded', out);
+        if (biggest && biggest < file.size * 0.9) {
+          this.$toast.success(`عکس سبک شد: ${humanSize(file.size)} ← ${humanSize(biggest)}`);
+        }
       } catch (err) {
         this.errorHandler(err);
       }
