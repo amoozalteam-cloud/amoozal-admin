@@ -19,7 +19,7 @@ export const MENU = [
       { title: 'صفحه‌ی اصلی', path: '/site-home', icon: 'mdi-home-outline' },
       { title: 'موضوع‌ها', path: '/topics', icon: 'mdi-view-grid-outline' },
       { title: 'دوره‌های صفحه‌ی اصلی', path: '/contents/album', icon: 'mdi-view-carousel-outline' },
-      { title: 'نوار بالای سایت', path: '/site-promo', icon: 'mdi-page-layout-header' },
+      { title: 'هدرساز (نوار بالای سایت)', path: '/site-promo', icon: 'mdi-page-layout-header' },
       {
         key: 'banners',
         title: 'بنرهای لیست دوره‌ها',
@@ -236,15 +236,25 @@ export const PAGES = {
   },
   '/site-promo': {
     group: 'محتوای سایت',
-    title: 'نوار بالای سایت',
-    desc: 'نوار باریک بالای همه‌ی صفحه‌ها برای یک رویداد یا کارگاه',
+    title: 'هدرساز',
+    desc: 'نوار باریک بالای همه‌ی صفحه‌ها برای رویداد، کارگاه یا اطلاعیه؛ چند نوار با زمان‌بندی',
     guide: {
       sketch: 'home',
       hl: ['promo'],
       url: '/?preview=1',
       where: 'بالای همه‌ی صفحه‌های سایت، بالاتر از منو.',
-      changes: ['عنوان، تاریخ و لوگوی رویداد', 'لینک دکمه', 'شمارنده (اختیاری) و بازه‌ی نمایش'],
-      sizes: ['لوگو: مربع، حداقل ۹۶×۹۶']
+      changes: [
+        'نوع نوار: متنی، عکس + نوشته، فقط عکس',
+        'عنوان، زیرعنوان، دکمه، لینک و لوگو',
+        'شمارنده (اختیاری) و بازه‌ی نمایش؛ نوار بعدی خودکار جایش می‌آید',
+        'رنگ‌ها: ترکیب‌های آماده‌ی سایت یا رنگ لوگو'
+      ],
+      sizes: [
+        'لوگو: PNG شفاف، ارتفاع حداقل ۶۰',
+        'عکس پشت نوار: افقی، حداقل ۱۹۲۰ عرض',
+        'فقط عکس: دسکتاپ ۱۹۲۰×۶۴، موبایل ۷۵۰×۱۲۰'
+      ],
+      note: 'بعد از اولین ذخیره، بنر عکسی قدیمی بالای سایت دیگر نشان داده نمی‌شود.'
     }
   },
   '/site-banners': {
@@ -568,7 +578,7 @@ export const SITE_MAP = [
       { t: 'از کجا شروع کنی؟', to: '/site-home?tab=paths', k: 'paths' },
       { t: 'در حال ثبت‌نام', to: '/in-person', k: 'inperson' },
       { t: 'دوره‌های جدید آنلاین', to: '/contents/album', k: 'online' },
-      { t: 'نوار بالای سایت', to: '/site-promo', k: 'promo' }
+      { t: 'نوار بالای سایت (هدرساز)', to: '/site-promo', k: 'promo' }
     ]
   },
   {

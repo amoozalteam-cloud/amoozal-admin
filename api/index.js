@@ -88,6 +88,8 @@ export const SITE_HOME_SEARCH = () => '/admin/site-home/search';
 export const SITE_MEDIA = () => '/admin/site-media';
 export const SITE_BANNERS = () => '/admin/site-banners';
 export const SITE_PROMO = () => '/admin/site-promo';
+export const SITE_HEADER = () => '/admin/site-header';
+export const SITE_HEADER_LOGO_COLOR = () => '/admin/site-header/logo-color';
 export const SITE_TOPICS = () => '/admin/site-topics';
 export const PUBLIC_DEPARTMENTS = () => '/shared/department';
 
