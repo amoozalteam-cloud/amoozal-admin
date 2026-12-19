@@ -52,7 +52,7 @@
                   افقی ۵ به ۲ (مثلاً ۱۹۲۰×۷۶۸). موبایل: ۳ به ۲ (۱۰۸۰×۷۲۰) (اگر نگذارید، همان پوستر دسکتاپ). بدون پوستر،
                   پوستر مربعی کلاس‌های با ثبت‌نام باز خودکار نشان داده می‌شود.
                 </div>
-                <div v-for="(sl, i) in m.hero.slides" :key="'sl' + i" class="sh-slide mb-4">
+                <div v-for="(sl, i) in m.hero.slides" :key="sl._k" class="sh-slide mb-4">
                   <div class="d-flex align-center mb-2">
                     <b class="flex-grow-1">پوستر {{ i + 1 }}</b>
                     <v-btn :disabled="i === 0" icon small @click="move(m.hero.slides, i, -1)"
@@ -103,7 +103,7 @@
                   depressed
                   rounded
                   small
-                  @click="m.hero.slides.push({ image: '', image_mobile: '', url: '', title: '' })"
+                  @click="m.hero.slides.push({ _k: nk(), image: '', image_mobile: '', url: '', title: '' })"
                 >
                   <v-icon small>mdi-image-plus</v-icon><span class="mr-1">افزودن پوستر</span>
                 </v-btn>
@@ -147,7 +147,7 @@
                 <div class="caption grey--text mb-3">
                   ۴:۵، حداقل ۱۲۰۰×۱۵۰۰، بدون چهره و نوشته. اگر چند عکس باشد، هر روز یکی نشان داده می‌شود.
                 </div>
-                <div v-for="(img, i) in m.hero.images" :key="'h' + i" class="d-flex align-start mb-3">
+                <div v-for="(img, i) in m.hero.images" :key="'h' + i + img" class="d-flex align-start mb-3">
                   <MediaInput
                     v-model="m.hero.images[i]"
                     :site-base="siteBase"
@@ -301,7 +301,7 @@
           <div class="caption grey--text mb-4">
             همین لیست در فوتر سایت هم هست. اگر دسته انتخاب نشود، سایت از روی عنوان دسته‌ی مناسب را پیدا می‌کند.
           </div>
-          <div v-for="(p, i) in m.paths" :key="'p' + i" class="sh-row">
+          <div v-for="(p, i) in m.paths" :key="p._k" class="sh-row">
             <div class="sh-row__num">{{ i + 1 }}</div>
             <div class="flex-grow-1">
               <v-row dense>
@@ -334,7 +334,7 @@
               <v-btn color="error" icon small @click="m.paths.splice(i, 1)"><v-icon small>mdi-close</v-icon></v-btn>
             </div>
           </div>
-          <v-btn depressed rounded small @click="m.paths.push({ title: '', image: '', department: '' })">
+          <v-btn depressed rounded small @click="m.paths.push({ _k: nk(), title: '', image: '', department: '' })">
             <v-icon small>mdi-plus</v-icon><span class="mr-1">مسیر تازه</span>
           </v-btn>
         </v-tab-item>
@@ -452,6 +452,9 @@ import { HOME_DEFAULTS, SITE_BASE, CARD_TYPES } from '~/utils/site-home';
 const TAB_KEYS = ['hero', 'stats', 'paths', 'mini', 'sections', 'consult', 'faq'];
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
+// کلید ثابت هر ردیف (ذخیره نمی‌شود) تا بعد از حذف/جابه‌جایی، عکس ردیف قبلی روی ردیف بعدی نماند
+let uid = 0;
+const nk = () => ++uid;
 
 export default {
   components: { MediaInput },
@@ -552,6 +555,7 @@ export default {
       .catch(() => {});
   },
   methods: {
+    nk,
     typeLabel(t) {
       return CARD_TYPES[t] || '';
     },
@@ -570,6 +574,7 @@ export default {
           hero: { ...d.hero, ...(h.hero || {}), card: { ...d.hero.card, ...((h.hero && h.hero.card) || {}) } },
           stats: h.stats || d.stats,
           paths: (h.paths || d.paths).map((p) => ({
+            _k: nk(),
             title: p.title,
             image: p.image || '',
             department: p.department || ''
@@ -581,6 +586,7 @@ export default {
         if (!this.m.hero.images || !this.m.hero.images.length) this.m.hero.images = d.hero.images;
         if (this.m.hero.mode !== 'slider') this.m.hero.mode = 'flash';
         this.m.hero.slides = (this.m.hero.slides || []).map((x) => ({
+          _k: nk(),
           image: x.image || '',
           image_mobile: x.image_mobile || '',
           url: x.url || '',
@@ -641,7 +647,7 @@ export default {
               : { mode: h.card.mode }
         },
         stats: this.m.stats.filter((s) => s.value && s.label),
-        paths: this.m.paths.filter((p) => p.title).map((p) => ({ ...p, department: p.department || null })),
+        paths: this.m.paths.filter((p) => p.title).map(({ _k, ...p }) => ({ ...p, department: p.department || null })),
         mini_master: this.m.mini_master,
         consult: this.m.consult,
         sections: this.sections,
