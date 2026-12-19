@@ -8,7 +8,10 @@
     </div>
     <div
       v-else
-      :class="['hbp-bar', { 'hbp-bar--img': bar.kind === 'image' && bg, 'hbp-bar--st': bar.stitch }]"
+      :class="[
+        'hbp-bar',
+        { 'hbp-bar--img': bar.kind === 'image' && bg, 'hbp-bar--st': bar.stitch, 'hbp-bar--c': !bar.show_clock }
+      ]"
       :style="vars"
     >
       <div class="hbp__in">
@@ -317,6 +320,19 @@ export default {
   left: 9px;
   top: 8px;
   transform: none;
+}
+/* بدون شمارنده: وسط‌چین (مثل سایت) */
+.hbp--m .hbp-bar--c .hbp__in {
+  justify-content: center;
+  padding-right: 36px;
+  text-align: center;
+}
+.hbp--m .hbp-bar--c .hbp__t {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.hbp--m .hbp-bar--c .hbp__logo + .hbp__t {
+  flex: 0 1 auto;
 }
 .hbp--m .hbp-nav {
   height: 48px;
