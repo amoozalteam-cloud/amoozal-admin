@@ -62,11 +62,7 @@ export default {
       if (!this.value) return '';
       if (/^https?:\/\//.test(this.value)) return this.value;
       if (this.value.startsWith('/') && this.siteBase) return this.siteBase + this.value;
-      return (
-        this.uploadedUrl ||
-        this.previewUrl ||
-        this.$axios.defaults.baseURL.replace(/\/api.*$/, '') + '/storage/' + this.value
-      );
+      return this.uploadedUrl || this.previewUrl || this.$baseUrl + '/storage/' + this.value;
     }
   },
   methods: {

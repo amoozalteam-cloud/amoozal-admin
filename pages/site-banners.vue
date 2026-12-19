@@ -227,7 +227,7 @@ export default {
     img(p) {
       if (!p || /^https?:\/\//.test(p)) return p;
       if (p.startsWith('/')) return SITE_BASE + p;
-      return this.$axios.defaults.baseURL.replace(/\/api.*$/, '') + '/storage/' + p;
+      return this.$baseUrl + '/storage/' + p;
     },
     state(b) {
       const now = Date.now();

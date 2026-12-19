@@ -58,7 +58,7 @@ export default {
       const p = this.video ? it.video : it;
       if (!p) return '';
       if (/^https?:\/\//.test(p)) return p;
-      return this.urls[p] || this.$axios.defaults.baseURL.replace(/\/api.*$/, '') + '/storage/' + p;
+      return this.urls[p] || this.$baseUrl + '/storage/' + p;
     },
     async upload(e) {
       const files = Array.from(e.target.files || []);

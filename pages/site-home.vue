@@ -500,7 +500,7 @@ export default {
       if (!p) return '';
       if (/^https?:\/\//.test(p)) return p;
       if (p.startsWith('/')) return SITE_BASE + p;
-      return this.$axios.defaults.baseURL.replace(/\/api.*$/, '') + '/storage/' + p;
+      return this.$baseUrl + '/storage/' + p;
     },
     prevCard() {
       const c = this.m.hero.card;
