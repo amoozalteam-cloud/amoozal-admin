@@ -4,7 +4,8 @@
     <div class="d-flex align-center">
       <div class="ip-media__thumb ml-3" :class="{ video }">
         <video v-if="value && video" :src="url" muted preload="metadata" />
-        <img v-else-if="value" :src="url" alt="" />
+        <img v-else-if="value && !broken" :src="url" alt="" @error="broken = true" />
+        <span v-else-if="value" class="ip-media__miss">فایل پیدا نشد</span>
         <v-icon v-else color="grey">{{ video ? 'mdi-video-outline' : 'mdi-image-outline' }}</v-icon>
       </div>
       <div class="flex-grow-1">
@@ -17,6 +18,9 @@
         />
         <v-btn :loading="loading" class="ml-1" depressed rounded small @click="$refs.file.click()">
           <v-icon small>mdi-upload</v-icon><span class="mr-1">آپلود</span>
+        </v-btn>
+        <v-btn v-if="value && !broken" :loading="saving" depressed rounded small text @click="download">
+          <v-icon small>mdi-download</v-icon><span class="mr-1">دانلود</span>
         </v-btn>
         <v-btn v-if="value" depressed rounded small text color="error" @click="$emit('input', '')">حذف</v-btn>
         <v-text-field
@@ -47,7 +51,12 @@ export default {
     // base for paths that start with «/» (images of the site itself)
     siteBase: { type: String, default: '' }
   },
-  data: () => ({ loading: false, uploadedUrl: '' }),
+  data: () => ({ loading: false, saving: false, uploadedUrl: '', broken: false }),
+  watch: {
+    url() {
+      this.broken = false;
+    }
+  },
   computed: {
     url() {
       if (!this.value) return '';
@@ -61,6 +70,27 @@ export default {
     }
   },
   methods: {
+    // save the file itself; if the server does not allow it, open it in a new tab
+    async download() {
+      const name = decodeURIComponent(this.url.split('?')[0].split('/').pop() || 'image');
+      this.saving = true;
+      try {
+        const res = await fetch(this.url, { mode: 'cors' });
+        if (!res.ok) throw new Error(res.status);
+        const href = URL.createObjectURL(await res.blob());
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(href), 2000);
+      } catch (e) {
+        window.open(this.url, '_blank', 'noopener');
+        this.$toast.info('عکس در برگه‌ی تازه باز شد؛ با راست‌کلیک ← Save image ذخیره کنید');
+      }
+      this.saving = false;
+    },
     async upload(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -70,6 +100,7 @@ export default {
       try {
         const { data } = await this.$axios.$post(this.uploadUrl || IN_PERSON_MEDIA(), fd);
         this.uploadedUrl = data.url;
+        this.broken = false;
         this.$emit('input', data.path);
       } catch (err) {
         this.errorHandler(err);
@@ -92,6 +123,13 @@ export default {
   align-items: center;
   justify-content: center;
   flex: none;
+}
+.ip-media__miss {
+  font-size: 11px;
+  color: #b00020;
+  text-align: center;
+  padding: 4px;
+  line-height: 1.6;
 }
 .ip-media__thumb img,
 .ip-media__thumb video {
