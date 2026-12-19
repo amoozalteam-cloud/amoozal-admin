@@ -35,6 +35,10 @@ export const actions = {
   update({ commit }, { id, body }) {
     return this.$axios.$put(PACKAGE(id), body);
   },
+  // only takes the package off the site; works even when other fields are empty
+  unpublish({ commit }, id) {
+    return this.$axios.$put(PACKAGE(`${id}/unpublish`));
+  },
   addAccess({ commit }, payload) {
     return this.$axios.$post(PACKAGE_ACCESS(), payload);
   },

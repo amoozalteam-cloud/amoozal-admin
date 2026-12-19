@@ -509,6 +509,7 @@ export default {
   data: () => ({
     loading: false,
     saving: false,
+    wasPublished: false,
     model: EMPTY(),
     listKey: 0,
     guideOff: false,
@@ -683,6 +684,7 @@ export default {
           is_published: !!d.is_published,
           has_degree: !!d.has_degree
         };
+        this.wasPublished = !!d.is_published;
         this.listKey++;
       } catch (e) {
         this.errorHandler(e);
@@ -741,6 +743,27 @@ export default {
             .filter(([k]) => !this.hasMedia(k))
             .map(([, t]) => t)
         );
+      // taking a package off the site must always work, even for old packages
+      // with empty fields (owner, 2026-12-19: Lingua Franca packages)
+      let unpublished = false;
+      if (!this.isNew && this.wasPublished && !m.is_published) {
+        this.saving = true;
+        try {
+          await this.$store.dispatch('package/unpublish', Number(this.id));
+          this.wasPublished = false;
+          unpublished = true;
+        } catch (e) {
+          this.saving = false;
+          return this.errorHandler(e);
+        }
+        this.saving = false;
+        if (empty.length || !okForm) {
+          return this.$toast.success(
+            'پکیج از سایت برداشته شد. بقیه‌ی تغییرها ذخیره نشد' +
+              (empty.length ? '، چون این‌ها خالی است: ' + empty.join('، ') : '')
+          );
+        }
+      }
       if (empty.length) return this.$toast.error('این‌ها هنوز خالی است: ' + empty.join('، '));
       if (!okForm) return this.$toast.error('چند خانه در همین تب درست پر نشده');
       this.saving = true;
@@ -755,6 +778,7 @@ export default {
           await this.load();
         }
       } catch (e) {
+        if (unpublished) this.$toast.info('پکیج از سایت برداشته شد، ولی بقیه‌ی تغییرها ذخیره نشد:');
         this.errorHandler(e);
       }
       this.saving = false;
