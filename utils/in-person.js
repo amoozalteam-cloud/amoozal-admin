@@ -46,6 +46,8 @@ export const emptyClass = () => ({
   published: false,
   registration_mode: 'auto',
   start_label: '',
+  date_mode: 'days', // days | month («فقط ماه برگزاری»)
+  month: null, // Jalali «1405-10»
   duration_text: '',
   summary: '',
   cover_image: '',
@@ -82,3 +84,19 @@ export const emptyClass = () => ({
   sort: 0,
   sessions: []
 });
+
+// Jalali months for «فقط ماه برگزاری»
+export const JALALI_MONTHS = [
+  'فروردین',
+  'اردیبهشت',
+  'خرداد',
+  'تیر',
+  'مرداد',
+  'شهریور',
+  'مهر',
+  'آبان',
+  'آذر',
+  'دی',
+  'بهمن',
+  'اسفند'
+];

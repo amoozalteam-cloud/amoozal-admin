@@ -99,6 +99,39 @@
                   >وضعیت، تایم‌لاین صفحه‌ی اصلی و تقویم از همین تاریخ‌ها ساخته می‌شود</span
                 >
               </div>
+              <!-- زمان برگزاری: تاریخ دقیق یا فقط ماه (owner, 2026-12-19) -->
+              <v-radio-group v-model="model.date_mode" class="mt-0 mb-2" dense hide-details row>
+                <v-radio label="تاریخ دقیق جلسه‌ها" value="days" />
+                <v-radio label="فقط ماه برگزاری (روزها هنوز معلوم نیست)" value="month" />
+              </v-radio-group>
+              <div v-if="model.date_mode === 'month'" class="mb-2">
+                <div class="d-flex align-center flex-wrap" style="gap: 8px">
+                  <v-select
+                    v-model="monthPick.m"
+                    :items="monthItems"
+                    dense
+                    hide-details
+                    label="ماه"
+                    outlined
+                    style="max-width: 160px"
+                  />
+                  <v-select
+                    v-model="monthPick.y"
+                    :items="yearItems"
+                    dense
+                    hide-details
+                    label="سال"
+                    outlined
+                    style="max-width: 120px"
+                  />
+                </div>
+                <p class="caption grey--text mt-2 mb-0">
+                  روی سایت به‌جای تاریخ، فقط «{{ monthLabel }}» نوشته می‌شود و کلاس در تقویم «ماهانه» دیده می‌شود. مهلت
+                  ثبت‌نام خودکار ندارد (اگر خواستید در «ظرفیت، مهلت و محل» دستی بگذارید). بعد از پایان ماه، «برگزار
+                  شد». وقتی روزها معلوم شد، «تاریخ دقیق جلسه‌ها» را بزنید.
+                </p>
+              </div>
+              <template v-else>
               <div v-for="(s, i) in model.sessions" :key="i" class="d-flex align-center flex-wrap mb-2">
                 <span class="ml-2 grey--text">{{ i + 1 }}</span>
                 <div class="ml-2" style="width: 220px">
@@ -158,6 +191,7 @@
                 outlined
                 persistent-hint
               />
+              </template>
             </section>
 
             <section class="cw__card mb-4">
@@ -535,7 +569,7 @@
 <script>
 import datePicker from 'vue-persian-datetime-picker';
 import { IN_PERSON, IN_PERSON_LOCATION } from '~/api';
-import { KINDS, MODES, STATE_COLORS, TOPICS, emptyClass } from '~/utils/in-person';
+import { KINDS, MODES, STATE_COLORS, TOPICS, emptyClass, JALALI_MONTHS } from '~/utils/in-person';
 import { SITE_BASE } from '~/utils/form-builder';
 import MediaInput from '~/components/in-person/MediaInput';
 import ListEditor from '~/components/in-person/ListEditor';
@@ -576,6 +610,8 @@ export default {
     guideOff: false,
     locations: [],
     flag: { saving: false, locations: false },
+    // «فقط ماه برگزاری»: picked Jalali month / year
+    monthPick: { m: null, y: null },
     kinds: KINDS,
     topics: TOPICS,
     modes: MODES,
@@ -610,6 +646,20 @@ export default {
         { key: 'seo', title: 'سئو' }
       ];
     },
+    monthItems() {
+      return JALALI_MONTHS.map((t, i) => ({ text: t, value: i + 1 }));
+    },
+    // this Jalali year and the next two
+    yearItems() {
+      const y = Number(
+        new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', { year: 'numeric' }).format(new Date()).replace(/\D/g, '')
+      );
+      return [y, y + 1, y + 2].map((v) => ({ text: this.fa(v), value: v }));
+    },
+    monthLabel() {
+      const p = this.monthPick;
+      return p.m && p.y ? `${JALALI_MONTHS[p.m - 1]} ${this.fa(p.y)}` : 'ماه و سال';
+    },
     metaLine() {
       const m = this.model;
       const out = [];
@@ -627,7 +677,11 @@ export default {
       return [
         { t: 'عنوان و آدرس صفحه', ok: !!(m.title && m.slug), tab: 0 },
         { t: 'موضوع', ok: !!m.topic, tab: 0 },
-        { t: 'تاریخ جلسه‌ها', ok: (m.sessions || []).some((x) => x.date), tab: 0 },
+        {
+          t: 'تاریخ جلسه‌ها',
+          ok: m.date_mode === 'month' ? !!m.month : (m.sessions || []).some((x) => x.date),
+          tab: 0
+        },
         { t: 'محل برگزاری', ok: !!(m.location_id || (m.location_text || '').trim()), tab: 0 },
         { t: 'مدرس', ok: (m.teachers || []).some((x) => (x.name || '').trim()), tab: 0 },
         { t: 'فرم ثبت‌نام', ok: !!(m.form_id || m.register_url), tab: 1 },
@@ -690,6 +744,9 @@ export default {
         typeof x === 'string' ? { text: x, image: '' } : { text: x.text || '', image: x.image || '' }
       );
       ['teachers', 'gallery', 'testimonials', 'sessions'].forEach((k) => (m[k] = m[k] || []));
+      m.date_mode = m.date_mode || 'days';
+      const mm = /^(\d{4})-(\d{2})$/.exec(m.month || '');
+      this.monthPick = mm ? { y: Number(mm[1]), m: Number(mm[2]) } : { m: null, y: null };
       return m;
     },
     async fetch() {
@@ -735,6 +792,14 @@ export default {
           'wp_slug'
         ].forEach((k) => delete body[k]);
         body.sessions = this.model.sessions.filter((s) => s.date);
+        if (body.date_mode === 'month') {
+          if (!this.monthPick.m || !this.monthPick.y) {
+            this.$toast.error('ماه و سال برگزاری را انتخاب کنید');
+            this.flag.saving = false;
+            return;
+          }
+          body.month = `${this.monthPick.y}-${String(this.monthPick.m).padStart(2, '0')}`;
+        }
         body.content = {
           ...this.model.content,
           for_whom: this.model.content.for_whom
