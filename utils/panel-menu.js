@@ -10,7 +10,8 @@ export const MENU = [
       { title: 'فروش و لیدها', path: '/sales', icon: 'mdi-chart-bar' },
       { title: 'مارکتینگ', path: '/marketing', icon: 'mdi-chart-donut' },
       { title: 'گزارش محصول', path: '/marketing/products', icon: 'mdi-package-variant' },
-      { title: 'لینک‌ها و utm', path: '/utm', icon: 'mdi-link-variant' }
+      { title: 'لینک‌ها و utm', path: '/utm', icon: 'mdi-link-variant' },
+      { title: 'هیت‌مپ', path: '/heatmap', icon: 'mdi-gesture-tap' }
     ]
   },
   {
@@ -151,6 +152,20 @@ export const PAGES = {
     guide: { where: 'فقط در پنل.', note: 'منبع هر لید از لینک‌های utm خوانده می‌شود.' }
   },
   '/marketing/products': { group: 'گزارش‌ها', title: 'گزارش محصول', desc: 'لیدهای هر دوره، کلاس و فرم' },
+  '/heatmap': {
+    group: 'گزارش‌ها',
+    title: 'هیت‌مپ',
+    desc: 'کاربران روی هر صفحه‌ی سایت کجا کلیک می‌کنند و تا کجا پایین می‌روند',
+    guide: {
+      where: 'فقط در پنل؛ روی سایت چیزی دیده نمی‌شود.',
+      changes: [
+        '«کلیک‌ها»: هرچه رنگ قرمزتر، کلیک بیشتر؛ صفحه‌ی امروز سایت زیر لایه‌ی رنگی نشان داده می‌شود و می‌شود داخلش اسکرول کرد',
+        '«اسکرول»: چند درصد کاربران به هر بخش صفحه رسیده‌اند',
+        'موبایل و دسکتاپ جدا شمرده می‌شوند'
+      ],
+      note: 'هیچ اطلاعات شخصی (کاربر، IP، متن تایپ‌شده) ذخیره نمی‌شود. داده از روز نصب جمع می‌شود. اگر صفحه از آن موقع عوض شده باشد، جای لکه‌ها ممکن است کمی جابه‌جا باشد.'
+    }
+  },
   '/utm': {
     group: 'گزارش‌ها',
     title: 'لینک‌ها و utm',

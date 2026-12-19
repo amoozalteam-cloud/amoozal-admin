@@ -24,7 +24,8 @@ export const ROLE_PAGES = {
   marketing: [
     { title: 'داشبورد مارکتینگ', path: '/marketing', icon: 'mdi-chart-donut' },
     { title: 'گزارش محصول', path: '/marketing/products', icon: 'mdi-package-variant-closed' },
-    { title: 'لینک‌ها و utm', path: '/utm', icon: 'mdi-link-variant' }
+    { title: 'لینک‌ها و utm', path: '/utm', icon: 'mdi-link-variant' },
+    { title: 'هیت‌مپ', path: '/heatmap', icon: 'mdi-gesture-tap' }
   ]
 };
 
