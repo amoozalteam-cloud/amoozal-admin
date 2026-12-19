@@ -50,11 +50,28 @@
                 <div class="caption grey--text mb-4">
                   هر پوستر ۳ ثانیه می‌ماند و روی آن متن یا دکمه‌ای اضافه نمی‌شود؛ با زدن پوستر لینکش باز می‌شود. دسکتاپ:
                   افقی ۵ به ۲ (مثلاً ۱۹۲۰×۷۶۸). موبایل: ۳ به ۲ (۱۰۸۰×۷۲۰) (اگر نگذارید، همان پوستر دسکتاپ). بدون پوستر،
-                  پوستر مربعی کلاس‌های با ثبت‌نام باز خودکار نشان داده می‌شود.
+                  پوستر مربعی کلاس‌های با ثبت‌نام باز خودکار نشان داده می‌شود. با خاموش کردن «نمایش در سایت» پوستر در
+                  پنل می‌ماند ولی در سایت دیده نمی‌شود.
                 </div>
-                <div v-for="(sl, i) in m.hero.slides" :key="sl._k" class="sh-slide mb-4">
+                <div
+                  v-for="(sl, i) in m.hero.slides"
+                  :key="sl._k"
+                  :class="{ 'sh-slide--off': !sl.on }"
+                  class="sh-slide mb-4"
+                >
                   <div class="d-flex align-center mb-2">
-                    <b class="flex-grow-1">پوستر {{ i + 1 }}</b>
+                    <b class="ml-2">پوستر {{ i + 1 }}</b>
+                    <span v-if="!sl.on" class="sh-slide__badge">در سایت دیده نمی‌شود</span>
+                    <v-spacer />
+                    <v-switch
+                      v-model="sl.on"
+                      class="sh-slide__sw mt-0 pt-0 ml-2"
+                      color="success"
+                      dense
+                      hide-details
+                      inset
+                      label="نمایش در سایت"
+                    />
                     <v-btn :disabled="i === 0" icon small @click="move(m.hero.slides, i, -1)"
                       ><v-icon small>mdi-arrow-up</v-icon></v-btn
                     >
@@ -103,7 +120,7 @@
                   depressed
                   rounded
                   small
-                  @click="m.hero.slides.push({ _k: nk(), image: '', image_mobile: '', url: '', title: '' })"
+                  @click="m.hero.slides.push({ _k: nk(), on: true, image: '', image_mobile: '', url: '', title: '' })"
                 >
                   <v-icon small>mdi-image-plus</v-icon><span class="mr-1">افزودن پوستر</span>
                 </v-btn>
@@ -587,6 +604,7 @@ export default {
         if (this.m.hero.mode !== 'slider') this.m.hero.mode = 'flash';
         this.m.hero.slides = (this.m.hero.slides || []).map((x) => ({
           _k: nk(),
+          on: x.on !== false,
           image: x.image || '',
           image_mobile: x.image_mobile || '',
           url: x.url || '',
@@ -633,7 +651,8 @@ export default {
               image: x.image,
               image_mobile: x.image_mobile || null,
               url: x.url || null,
-              title: x.title || null
+              title: x.title || null,
+              on: x.on !== false
             })),
           card:
             h.card.mode === 'manual'
@@ -685,6 +704,24 @@ export default {
   border: 1px solid #e9e4dc;
   border-radius: 12px;
   padding: 12px 14px 4px;
+  transition: background 0.2s;
+}
+.sh-slide--off {
+  background: #faf8f4;
+  border-style: dashed;
+}
+.sh-slide--off .row {
+  opacity: 0.45;
+}
+.sh-slide__badge {
+  background: #111;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 11px;
+  padding: 2px 10px;
+}
+.sh-slide__sw ::v-deep .v-label {
+  font-size: 13px;
 }
 .sh-modes {
   display: grid;
