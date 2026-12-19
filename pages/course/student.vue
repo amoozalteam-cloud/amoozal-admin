@@ -112,6 +112,23 @@
             <template #item.status="{ item }">
               <span>{{ item.status === 'deactivate' ? 'غیرفعال' : 'فعال' }}</span>
             </template>
+            <!-- two-year access: hidden after two years (kept), or given back by an admin -->
+            <template #item.access="{ item }">
+              <div class="acc">
+                <span v-if="accessOf(item).removed" class="acc__chip off">دو سال گذشته · پنهان</span>
+                <span v-else-if="accessOf(item).restored" class="acc__chip rs">
+                  {{ accessOf(item).until ? 'بازگردانده تا ' + faDate(accessOf(item).until) : 'بازگردانده · بدون پایان' }}
+                </span>
+                <span v-else class="acc__chip">فعال</span>
+                <a
+                  v-if="accessOf(item).removed || accessOf(item).restored"
+                  class="acc__link"
+                  href="#"
+                  @click.stop.prevent="openRestore(item)"
+                  >{{ accessOf(item).removed ? 'بازگرداندن دسترسی' : 'تغییر' }}</a
+                >
+              </div>
+            </template>
             <template #item.university_access="{ item }">
               <span>{{ item.university_access ? 'دارد' : 'ندارد' }}</span>
             </template>
@@ -207,6 +224,31 @@
       </v-card>
     </v-dialog>
 
+    <v-dialog v-model="restore.show" content-class="rounded-xl" width="520">
+      <v-card v-if="restore.item" class="pa-6 acc-dlg">
+        <h3>بازگرداندن دسترسی — {{ restore.item.name }} {{ restore.item.family || '' }}</h3>
+        <p>
+          دوره با همان پیشرفت، یادداشت‌ها و مدرک قبلی دوباره در پنل دانشجو دیده می‌شود. بعد از پایان این مدت، دوباره
+          خودکار پنهان می‌شود.
+        </p>
+        <div class="acc-dlg__opts">
+          <button
+            v-for="o in restoreOptions"
+            :key="o.months"
+            type="button"
+            :class="{ on: restore.months === o.months }"
+            @click="restore.months = o.months"
+          >
+            {{ o.label }}
+          </button>
+        </div>
+        <div class="d-flex align-center">
+          <v-btn color="black" dark depressed rounded :loading="restore.loading" @click="doRestore">بازگرداندن</v-btn>
+          <v-btn class="mr-2" outlined rounded @click="restore.show = false">انصراف</v-btn>
+        </div>
+      </v-card>
+    </v-dialog>
+
     <ConfirmDialog
       v-if="current"
       :loading="flag.dialogLoading"
@@ -263,12 +305,21 @@ export default {
         { text: 'دانشجو', value: 'name', sortable: false },
         { text: 'موبایل', value: 'mobile_number', cellClass: 'ltr', align: 'left', sortable: false },
         { text: 'وضعیت', value: 'status', align: 'center', sortable: false },
+        { text: 'دسترسی دوساله', value: 'access', align: 'center', sortable: false },
         { text: 'دسترسی دانشگاه', value: 'university_access', align: 'center', sortable: false },
         { text: '', value: 'action', align: 'left', sortable: false }
       ]
     },
     currentCourse: null,
-    current: null
+    current: null,
+    restore: { show: false, item: null, months: 6, loading: false },
+    restoreOptions: [
+      { months: 3, label: '۳ ماه' },
+      { months: 6, label: '۶ ماه' },
+      { months: 12, label: '۱ سال' },
+      { months: 24, label: '۲ سال' },
+      { months: 0, label: 'بدون پایان' }
+    ]
   }),
   head() {
     return {
@@ -373,6 +424,34 @@ export default {
       }
       this.flag.dialogLoading = false;
     },
+    accessOf(item) {
+      return item.access || {};
+    },
+    faDate(v) {
+      const d = new Date(v);
+      return Number.isNaN(d.getTime())
+        ? ''
+        : d.toLocaleDateString('fa-IR-u-nu-arabext', { year: 'numeric', month: '2-digit', day: '2-digit' });
+    },
+    openRestore(item) {
+      this.restore = { show: true, item, months: 6, loading: false };
+    },
+    async doRestore() {
+      this.restore.loading = true;
+      try {
+        await this.$store.dispatch('course/restoreStudentAccess', {
+          id: this.$route.query.course_id,
+          modelID: this.restore.item.id,
+          months: this.restore.months
+        });
+        this.$toast.success('دسترسی بازگردانده شد');
+        this.restore.show = false;
+        await this.fetchData();
+      } catch (e) {
+        this.errorHandler(e);
+      }
+      this.restore.loading = false;
+    },
     async setStudentScore() {
       this.flag.dialogLoading = true;
       try {
@@ -392,4 +471,73 @@ export default {
 };
 </script>
 
-<style scoped></style>
+<style lang="scss" scoped>
+.acc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+
+  &__chip {
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: #e3f7ef;
+    color: #0f6b52;
+
+    &.off {
+      background: #eeeae4;
+      color: #555;
+    }
+
+    &.rs {
+      background: #e8f0ff;
+      color: #2a4a8a;
+    }
+  }
+
+  &__link {
+    color: #0f6b52;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+  }
+}
+
+.acc-dlg {
+  h3 {
+    font-size: 18px;
+    margin: 0 0 6px;
+  }
+
+  p {
+    font-size: 13.5px;
+    color: #555;
+    line-height: 1.9;
+    margin: 0 0 14px;
+  }
+
+  &__opts {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+
+    button {
+      border: 1px solid #d9d3c9;
+      border-radius: 99px;
+      padding: 7px 14px;
+      font-size: 13.5px;
+      background: #fff;
+
+      &.on {
+        background: #111;
+        color: #fff;
+        border-color: #111;
+      }
+    }
+  }
+}
+</style>

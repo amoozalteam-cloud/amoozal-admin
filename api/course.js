@@ -11,6 +11,9 @@ export const COURSE_STUDENT_EXTEND_MANUALLY = (id = '', payloadID = '') =>
   `/admin/course/${id}/student_profile/extend_manually/${payloadID}`;
 export const COURSE_STUDENT_DELETE_ACCESS = (id = '', payloadID = '') =>
   `/admin/course/${id}/student_profile/delete_access/${payloadID}`;
+// two-year access: give a hidden course back (months: 3 | 6 | 12 | 24, 0 = no end)
+export const COURSE_STUDENT_RESTORE_ACCESS = (id = '', payloadID = '') =>
+  `/admin/course/${id}/student_profile/restore_access/${payloadID}`;
 export const COURSE_STUDENT_SEASON_EXAM = (id = '', studentID = '', seasonID = '', examID = '') =>
   `/admin/course/${id}/student_profile/${studentID}/season/${seasonID}/exam/${examID}`;
 export const COURSE_STUDENT_SCORE_MANUALLY = (id = '', payloadID = '') =>

@@ -7,6 +7,7 @@ import {
   COURSE_STUDENT,
   COURSE_STUDENT_ACCESS_MANUALLY,
   COURSE_STUDENT_DELETE_ACCESS,
+  COURSE_STUDENT_RESTORE_ACCESS,
   COURSE_STUDENT_EXAM,
   COURSE_STUDENT_SCORE_MANUALLY,
   COURSE_STUDENT_SEASON_EXAM,
@@ -134,6 +135,9 @@ export const actions = {
   },
   deleteStudentAccess({ commit }, { id, modelID }) {
     return this.$axios.$delete(COURSE_STUDENT_DELETE_ACCESS(id, modelID));
+  },
+  restoreStudentAccess({ commit }, { id, modelID, months }) {
+    return this.$axios.$post(COURSE_STUDENT_RESTORE_ACCESS(id, modelID), { months });
   },
   getFreeVideo({ commit }, { courseId, query }) {
     return this.$axios.$get(COURSE_VIDEO(courseId, '', query));
