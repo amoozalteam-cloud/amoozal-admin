@@ -1,7 +1,7 @@
 <template>
   <div class="hm">
     <div class="bar">
-      <select v-model="path" class="sel" @change="load">
+      <select v-model="path" class="sel" @change="choosePage()">
         <option v-if="!pages.find((p) => p.path === path)" :value="path">{{ pageName(path) }}</option>
         <option v-for="p in pages" :key="p.path" :value="p.path">{{ pageName(p.path) }} — {{ fa(p.views) }}</option>
       </select>
@@ -43,10 +43,7 @@
             v-for="p in pages.slice(0, 12)"
             :key="p.path"
             :class="['row', { on: p.path === path }]"
-            @click="
-              path = p.path;
-              load();
-            "
+            @click="choosePage(p.path)"
           >
             <span
               >{{ pageName(p.path) }}<em dir="ltr">{{ p.path }}</em></span
@@ -88,6 +85,9 @@
             </div>
           </div>
           <div v-if="loading" class="wait">در حال دریافت…</div>
+          <div v-else-if="!d.views" class="wait">
+            {{ device === 'm' ? 'برای موبایل' : 'برای دسکتاپ' }} در این بازه هنوز بازدیدی از این صفحه ثبت نشده
+          </div>
         </div>
         <div class="scroll">
           <h4>نقشه‌ی اسکرول</h4>
@@ -257,12 +257,25 @@ export default {
       this.to = to;
       this.loadPages();
     },
+    // دستگاهی که این صفحه برایش بازدید دارد (اگر فقط یکی داشته باشد)
+    pickDevice() {
+      const p = this.pages.find((x) => x.path === this.path);
+      if (!p || !p.views) return;
+      if (this.device === 'm' && !p.mobile) this.device = 'd';
+      else if (this.device === 'd' && p.mobile === p.views) this.device = 'm';
+    },
     async loadPages() {
       try {
         const { data } = await this.$axios.$get(HEATMAP('/pages'), { params: { from: this.from, to: this.to } });
         this.pages = data.pages || [];
         if (this.pages.length && !this.pages.find((p) => p.path === this.path)) this.path = this.pages[0].path;
+        this.pickDevice();
       } catch (e) {}
+      this.load();
+    },
+    choosePage(path) {
+      if (path) this.path = path;
+      this.pickDevice();
       this.load();
     },
     async load() {
