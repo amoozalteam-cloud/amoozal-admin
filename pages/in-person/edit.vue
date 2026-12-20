@@ -514,6 +514,11 @@
               >— {{ preview.seats.taken }} از {{ preview.seats.capacity }} نفر</span
             >
           </div>
+          <div class="caption grey--text mt-3">
+            این فهرست فقط نشان می‌دهد. برای تغییر:
+            <a href="#" @click.prevent="tab = 0">تب «اطلاعات و زمان‌بندی» ← «وضعیت ثبت‌نام»</a>
+            (مثلاً «پیش‌ثبت‌نام دوره‌ی بعد» برای کلاسی که تاریخش گذشته)، بعد ذخیره.
+          </div>
         </section>
 
         <section v-if="preview" class="cw__card">
@@ -617,6 +622,7 @@ export default {
       { value: 'online', text: 'آنلاین زنده' }
     ],
     stateSteps: [
+      { key: 'next', text: 'پیش‌ثبت‌نام دوره‌ی بعد' },
       { key: 'pre', text: 'پیش‌ثبت‌نام' },
       { key: 'early', text: 'ثبت‌نام زودهنگام' },
       { key: 'open', text: 'ثبت‌نام باز' },
