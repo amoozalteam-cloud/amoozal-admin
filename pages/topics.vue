@@ -26,7 +26,26 @@
 
     <v-progress-linear v-if="loading" class="mb-4" color="black" indeterminate rounded />
 
-    <div v-else class="tp">
+    <div v-if="!loading" class="tp-online">
+      <v-switch
+        v-model="m.show_on_online"
+        class="mt-0 pt-0"
+        color="black"
+        hide-details
+        inset
+        label="نمایش موضوع‌ها در صفحه‌ی دوره‌های آنلاین"
+      />
+      <div class="tp-online__note">
+        هر کاشی موضوع در آن صفحه، همه‌ی دوره‌های «دسته‌ی آنلاین» همان موضوع را نشان می‌دهد. وقتی هر موضوع دسته‌ی جدای
+        خودش را دارد روشن کن. صفحه‌ی خود موضوع‌ها و کارت‌های صفحه‌ی اصلی به این کلید وابسته نیستند.
+      </div>
+      <div v-if="sharedDept.length" class="tp-online__warn">
+        <v-icon color="error" small>mdi-alert-circle-outline</v-icon>
+        این موضوع‌ها دسته‌ی جدا ندارند: {{ sharedDept.join('، ') }}
+      </div>
+    </div>
+
+    <div v-if="!loading" class="tp">
       <!-- لیست موضوع‌ها -->
       <nav class="tp__list">
         <button
@@ -317,7 +336,8 @@ const defaults = () => ({
     start_id: null,
     start_card: null
   })),
-  faq: clone(topicFaq)
+  faq: clone(topicFaq),
+  show_on_online: false
 });
 
 export default {
@@ -342,6 +362,14 @@ export default {
   }),
   head: () => ({ title: 'موضوع‌ها' }),
   computed: {
+    // موضوع‌هایی که دسته‌ی آنلاین ندارند یا دسته‌شان با موضوع دیگری مشترک است
+    sharedDept() {
+      const count = {};
+      this.m.items.forEach((t) => {
+        if (t.department) count[t.department] = (count[t.department] || 0) + 1;
+      });
+      return this.m.items.filter((t) => !t.department || count[t.department] > 1).map((t) => t.short || t.title);
+    },
     current() {
       return this.m.items.find((t) => t.slug === this.sel) || null;
     },
@@ -466,6 +494,7 @@ export default {
             };
           });
           if (Array.isArray(v.faq)) base.faq = v.faq;
+          base.show_on_online = !!v.show_on_online;
         } else {
           // بار اول: دسته‌ای که قبلاً برای کارت همین موضوع در صفحه‌ی اصلی انتخاب شده
           try {
@@ -507,7 +536,8 @@ export default {
             start_mode: t.start_mode === 'pick' && !t.start_id ? 'auto' : t.start_mode || 'auto',
             start_id: t.start_mode === 'pick' ? t.start_id : null
           })),
-          faq: clean(this.m.faq)
+          faq: clean(this.m.faq),
+          show_on_online: !!this.m.show_on_online
         };
         await this.$axios.$put(SITE_TOPICS(), body);
         this.saved = true;
@@ -522,6 +552,24 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.tp-online {
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  &__note {
+    font-size: 12px;
+    color: #777;
+    margin-top: 6px;
+    line-height: 1.9;
+  }
+  &__warn {
+    font-size: 12px;
+    color: #c62828;
+    margin-top: 6px;
+  }
+}
 @import '~/assets/scss/workspace';
 
 .tp {
