@@ -431,9 +431,24 @@
           <div style="max-width: 720px">
             <v-text-field v-model="m.consult.title" dense label="عنوان کادر مشاوره" outlined />
             <v-textarea v-model="m.consult.text" auto-grow dense label="توضیح" outlined rows="2" />
-            <div class="caption grey--text">
-              دکمه‌ی کادر به فرم مشاوره‌ای می‌رود که در «کلاس‌های حضوری ← ویدیوها و تنظیمات صفحه» انتخاب شده است.
-            </div>
+            <v-divider class="my-5" />
+            <FormPicker
+              v-model="consult.id"
+              :initial="consult.form"
+              hint="همین فرم پشت دکمه‌ی «مشاوره‌ی رایگان» کل سایت است: هدر (کنار منو)، همین کادر، صفحه‌ی کلاس‌های حضوری و صفحه‌ی دوره‌ها. خالی = پرتکرارترین فرم مشاوره‌ی کلاس‌ها"
+              label="فرم مشاوره‌ی سایت"
+              @picked="consult.form = $event"
+            />
+            <v-alert
+              v-if="consult.form && consult.form.status !== 'published'"
+              class="mt-3 mb-0"
+              dense
+              text
+              type="warning"
+            >
+              این فرم {{ consult.form.status === 'closed' ? 'بسته' : 'پیش‌نویس' }} است و تا وقتی «منتشرشده» نشود، دکمه‌ی
+              مشاوره در سایت دیده نمی‌شود. از منوی «فرم‌ها» وضعیتش را «منتشرشده» کنید.
+            </v-alert>
           </div>
         </v-tab-item>
 
@@ -462,8 +477,9 @@
 </template>
 
 <script>
+import FormPicker from '~/components/in-person/FormPicker';
 import MediaInput from '~/components/in-person/MediaInput';
-import { SITE_HOME, SITE_HOME_SEARCH, SITE_MEDIA, PUBLIC_DEPARTMENTS, IN_PERSON } from '~/api';
+import { SITE_HOME, SITE_HOME_SEARCH, SITE_MEDIA, PUBLIC_DEPARTMENTS, IN_PERSON, IN_PERSON_HUB } from '~/api';
 import { HOME_DEFAULTS, SITE_BASE, CARD_TYPES } from '~/utils/site-home';
 
 const TAB_KEYS = ['hero', 'stats', 'paths', 'mini', 'sections', 'consult', 'faq'];
@@ -474,9 +490,11 @@ let uid = 0;
 const nk = () => ++uid;
 
 export default {
-  components: { MediaInput },
+  components: { FormPicker, MediaInput },
   data: () => ({
     tab: 0,
+    // فرم مشاوره‌ی کل سایت (در API کنار تنظیمات صفحه‌ی حضوری ذخیره می‌شود: in-person-hub.consult_form_id)
+    consult: { id: null, form: null, was: null },
     loading: false,
     saving: false,
     saved: false,
@@ -580,9 +598,20 @@ export default {
       const v = list.splice(i, 1)[0];
       list.splice(i + d, 0, v);
     },
+    async loadConsult() {
+      try {
+        const { data } = await this.$axios.$get(IN_PERSON_HUB());
+        this.consult = {
+          id: data.consult_form_id || null,
+          form: data.consult_form || null,
+          was: data.consult_form_id || null
+        };
+      } catch (e) {}
+    },
     async fetch() {
       this.loading = true;
       try {
+        this.loadConsult();
         const { data } = await this.$axios.$get(SITE_HOME());
         const h = data.home || {};
         this.saved = Object.keys(h).length > 0;
@@ -688,6 +717,9 @@ export default {
       this.saving = true;
       try {
         await this.$axios.$put(SITE_HOME(), this.payload());
+        if ((this.consult.id || null) !== this.consult.was) {
+          await this.$axios.$put(IN_PERSON_HUB(), { consult_form_id: this.consult.id || null });
+        }
         this.$toast.success('ذخیره شد؛ تا یکی دو دقیقه‌ی دیگر روی سایت دیده می‌شود');
         await this.fetch();
       } catch (e) {

@@ -112,23 +112,11 @@
         </div>
 
         <v-divider class="my-6" />
-        <FormPicker
-          v-model="model.consult_form_id"
-          :initial="model.consult_form"
-          hint="همین فرم پشت دکمه‌ی «مشاوره‌ی رایگان» کل سایت است (هدر، منوی موبایل، فوتر، صفحه‌ی دوره‌ها). خالی = پرتکرارترین فرم مشاوره‌ی کلاس‌ها"
-          label="فرم دکمه‌ی «مشاوره‌ی رایگان» سایت"
-          @picked="model.consult_form = $event"
-        />
-        <v-alert
-          v-if="model.consult_form && model.consult_form.status !== 'published'"
-          class="mt-3 mb-0"
-          dense
-          text
-          type="warning"
-        >
-          این فرم {{ model.consult_form.status === 'closed' ? 'بسته' : 'پیش‌نویس' }} است و تا وقتی «منتشرشده» نشود،
-          دکمه‌ی مشاوره در سایت دیده نمی‌شود. از منوی «فرم‌ها» وضعیتش را «منتشرشده» کنید.
-        </v-alert>
+        <div class="caption grey--text">
+          فرم دکمه‌ی «مشاوره‌ی رایگان» سایت حالا در
+          <nuxt-link to="/site-home?tab=consult">محتوای سایت ← صفحه‌ی اصلی ← مشاوره</nuxt-link>
+          انتخاب می‌شود.
+        </div>
       </v-card-text>
       <v-card-actions class="pa-4">
         <v-spacer />
@@ -140,13 +128,12 @@
 </template>
 
 <script>
-import FormPicker from '~/components/in-person/FormPicker';
 import MediaInput from '~/components/in-person/MediaInput';
 import TeacherPicker from '~/components/in-person/TeacherPicker';
 import { IN_PERSON_HUB, IN_PERSON_MEDIA } from '~/api';
 
 export default {
-  components: { FormPicker, MediaInput, TeacherPicker },
+  components: { MediaInput, TeacherPicker },
   props: { value: { type: Boolean, default: false } },
   data: () => ({
     model: {
@@ -226,7 +213,6 @@ export default {
         await this.$axios.$put(IN_PERSON_HUB(), {
           videos,
           banners,
-          consult_form_id: this.model.consult_form_id || null,
           teachers_mode: this.model.teachers_mode,
           teacher_ids: this.model.hub_teachers
             .map((t) => t.teacher_id)

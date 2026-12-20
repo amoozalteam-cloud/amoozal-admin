@@ -246,7 +246,7 @@ export const PAGES = {
         where: 'کادر «نمی‌دانی از کجا شروع کنی؟» نزدیک پایین صفحه‌ی اصلی.',
         changes: ['متن کادر و دکمه'],
         sizes: [],
-        note: 'فرم مشاوره از «کلاس‌های حضوری ← تنظیمات صفحه‌ی حضوری» انتخاب می‌شود.'
+        note: 'فرم دکمه‌ی «مشاوره‌ی رایگان» کل سایت (هدر کنار منو، همین کادر، صفحه‌ی حضوری) همین‌جا انتخاب می‌شود.'
       },
       { hl: ['faq'], where: 'سؤالات پرتکرار پایین صفحه‌ی اصلی.', changes: ['سؤال‌ها، جواب‌ها و ترتیبشان'], sizes: [] }
     ]
@@ -649,7 +649,8 @@ export const SITE_MAP = [
     parts: [
       { t: 'تقویم و کارت کلاس‌ها', to: '/in-person', k: 'cards' },
       { t: 'ویدیوهای نظرات', to: '/in-person?open=hub', k: 'videos' },
-      { t: 'مدرس‌ها و مشاوره', to: '/in-person?open=hub', k: 'teachers' },
+      { t: 'مدرس‌ها', to: '/in-person?open=hub', k: 'teachers' },
+      { t: 'فرم مشاوره', to: '/site-home?tab=consult', k: 'teachers' },
       { t: 'مکان‌ها', to: '/in-person?open=locations', k: 'hero' }
     ]
   },
