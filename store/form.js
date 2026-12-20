@@ -83,6 +83,9 @@ export const actions = {
   recordPayment(_, { id, submissionId, amount, note }) {
     return this.$axios.$post(FORM_SUBMISSION_PAYMENT(id, submissionId), { amount, note });
   },
+  seatDeducted(_, { id, submissionId, deducted }) {
+    return this.$axios.$patch(`${FORM_SUBMISSION(id, submissionId)}/seat`, { deducted });
+  },
   deleteSubmission(_, { id, submissionId }) {
     return this.$axios.$delete(FORM_SUBMISSION(id, submissionId));
   },

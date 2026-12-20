@@ -366,6 +366,8 @@ export default {
         if (price < 1000) return bad('پرداخت: مبلغ فرم را به تومان وارد کنید.');
         if (pay.two_stage && (first < 1000 || first >= price))
           return bad('پرداخت: مبلغ مرحله‌ی اول باید از کل مبلغ کمتر باشد.');
+        if (pay.seat && pay.seat.enabled && (Number(pay.seat.amount) || 0) < 1000)
+          return bad('پرداخت: مبلغ سیت را به تومان وارد کنید.');
         if (!pay.gateways || !pay.gateways.length) return bad('پرداخت: حداقل یک روش پرداخت انتخاب کنید.');
       }
       if (publish || this.form.status === 'published') {

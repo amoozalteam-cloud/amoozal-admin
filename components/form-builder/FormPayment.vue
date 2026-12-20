@@ -35,6 +35,46 @@
         مرحله‌ی دوم: {{ money(remaining) }} تومان
       </div>
 
+      <div class="seat-box mt-4">
+        <v-switch
+          v-model="seat.enabled"
+          class="mt-0"
+          color="primary"
+          dense
+          hide-details
+          inset
+          label="هزینه‌ی سیت (ضمانت حضور در کل دوره‌ی ترمی)"
+        />
+        <template v-if="seat.enabled">
+          <v-text-field
+            :value="money(seat.amount)"
+            class="mt-4 latin-num"
+            dense
+            hint="از شهریه‌ی ترم آخر کم می‌شود؛ کد تخفیف روی سیت اعمال نمی‌شود"
+            label="مبلغ سیت (تومان)"
+            outlined
+            persistent-hint
+            @input="seat.amount = parse($event)"
+          />
+          <div class="label mt-3">نحوه‌ی دریافت</div>
+          <v-radio-group v-model="seat.mode" class="mt-1" dense hide-details>
+            <v-radio label="همراه شهریه‌ی ترم اول — امروز: شهریه + سیت" value="with" />
+            <v-radio label="فقط سیت (رزرو) — امروز فقط سیت؛ شهریه را کارشناس بعداً می‌گیرد" value="only" />
+          </v-radio-group>
+          <v-textarea
+            v-model="seat.text"
+            :placeholder="seatText"
+            auto-grow
+            class="mt-4"
+            dense
+            label="توضیح برای مخاطب (خالی = متن پیش‌فرض)"
+            outlined
+            persistent-placeholder
+            rows="2"
+          />
+        </template>
+      </div>
+
       <v-text-field
         v-model="p.title"
         :placeholder="form.title"
@@ -88,15 +128,24 @@ export default {
   props: {
     form: { type: Object, required: true }
   },
+  data: () => ({
+    seatText: 'این مبلغ ضمانت حضور شما در تمام ترم‌هاست و از شهریه‌ی ترم آخر کم می‌شود.'
+  }),
   computed: {
     p() {
       return this.form.payment;
+    },
+    seat() {
+      return this.p.seat;
     },
     remaining() {
       const price = Number(this.p.price) || 0;
       const first = Number(this.p.first_amount) || 0;
       return price && first && first < price ? price - first : null;
     }
+  },
+  created() {
+    if (!this.p.seat) this.$set(this.p, 'seat', { enabled: false, amount: null, mode: 'with', text: '' });
   },
   methods: {
     money(v) {
@@ -116,6 +165,12 @@ export default {
 .label {
   font-size: 12px;
   color: #888;
+}
+.seat-box {
+  background: #fff;
+  border: 1px solid #e4dfd6;
+  border-radius: 14px;
+  padding: 12px 14px;
 }
 .discount-note {
   background: #fff;

@@ -123,6 +123,9 @@
                 statusLabel(item.payment.status)
               }}</span>
               <span v-if="isConsult(item)" class="chip consult mr-1">مشاوره</span>
+              <span v-if="seatPaid(item)" :class="'chip seat mr-1' + (item.payment.seat.deducted_at ? ' done' : '')">{{
+                item.payment.seat.deducted_at ? 'سیت کسر شد' : 'سیت · کسر از ترم آخر'
+              }}</span>
             </template>
             <template #item.paid="{ item }">
               <span v-if="item.payment">{{ money(item.payment.paid) }}</span>
@@ -189,6 +192,13 @@
             <div class="pay-row">
               <span>مبلغ کل</span><span>{{ money(selected.payment.price) }} تومان</span>
             </div>
+            <div v-if="selected.payment.seat" class="pay-row">
+              <span
+                >هزینه‌ی سیت
+                <span class="caption">{{ selected.payment.seat.mode === 'only' ? '(فقط سیت)' : '' }}</span></span
+              >
+              <span>+ {{ money(selected.payment.seat.amount) }}</span>
+            </div>
             <div v-if="selected.payment.discount_amount" class="pay-row">
               <span
                 >تخفیف <span class="latin">({{ selected.payment.discount_code }})</span></span
@@ -200,6 +210,19 @@
             </div>
             <div class="pay-row strong">
               <span>باقی‌مانده</span><span>{{ money(selected.payment.remaining) }} تومان</span>
+            </div>
+            <div v-if="seatPaid(selected)" class="seat-note mt-2">
+              <div>سیت پرداخت شده — {{ money(selected.payment.seat.amount) }} تومان از شهریه‌ی ترم آخر کم شود.</div>
+              <v-checkbox
+                :input-value="!!selected.payment.seat.deducted_at"
+                :loading="seatSaving"
+                class="mt-1"
+                color="primary"
+                dense
+                hide-details
+                label="از ترم آخر کسر شد"
+                @change="setSeat"
+              />
             </div>
             <div v-for="item in selected.payment.items || []" :key="item.id" class="caption grey--text mt-1">
               ✓ {{ money(item.amount) }} — {{ gatewayLabel(item.gateway) }} · {{ dateTime(item.paid_at) }}
@@ -286,10 +309,12 @@ export default {
     downloading: null,
     filter: { mobile: '', payment_status: '' },
     manual: { open: false, amount: null, note: '', saving: false },
+    seatSaving: false,
     paymentFilters: [
       { text: 'همه‌ی وضعیت‌ها', value: '' },
       { text: 'پرداخت‌نشده', value: 'unpaid' },
       { text: 'درخواست مشاوره (پرداخت‌نشده)', value: 'consult' },
+      { text: 'سیت پرداخت‌کرده‌ها', value: 'seat' },
       { text: 'مرحله‌ی اول پرداخت شد', value: 'first_paid' },
       { text: 'پرداخت کامل', value: 'paid' }
     ],
@@ -366,6 +391,25 @@ export default {
         const { data } = await this.$store.dispatch('form/submission', { id: this.formId, submissionId: item.id });
         if (this.selected && this.selected.id === data.id) this.selected = data;
       } catch (e) {}
+    },
+    seatPaid(item) {
+      return !!(item && item.payment && item.payment.seat && item.payment.paid > 0);
+    },
+    async setSeat(value) {
+      this.seatSaving = true;
+      try {
+        const { data } = await this.$store.dispatch('form/seatDeducted', {
+          id: this.formId,
+          submissionId: this.selected.id,
+          deducted: !!value
+        });
+        this.selected = data;
+        const row = this.items.findIndex((x) => x.id === data.id);
+        if (row !== -1) this.$set(this.items, row, data);
+      } catch (e) {
+        this.errorHandler(e);
+      }
+      this.seatSaving = false;
     },
     openManual() {
       this.manual = { open: true, amount: this.selected.payment.remaining, note: '', saving: false };
@@ -509,12 +553,27 @@ export default {
     color: #e04848;
   }
 
+  &.seat {
+    background: #e8f8f2;
+    color: #0d7a5a;
+    &.done {
+      background: #eee;
+      color: #777;
+    }
+  }
   &.consult {
     background: #eef0ff;
     color: #4a55c8;
   }
 }
 
+.seat-note {
+  background: #f3fcf9;
+  border: 1px solid #3ad4a7;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+}
 .consult-note {
   font-size: 12.5px;
   background: #eef0ff;
