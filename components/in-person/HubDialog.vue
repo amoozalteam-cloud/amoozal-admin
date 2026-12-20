@@ -99,6 +99,19 @@
         </div>
 
         <v-divider class="my-6" />
+        <h4 class="mb-1">مدرس‌های صفحه‌ی حضوری و صفحه‌ی اصلی</h4>
+        <v-radio-group v-model="model.teachers_mode" class="mt-1" dense hide-details row>
+          <v-radio label="خودکار (مدرس‌های کلاس‌ها، جدیدترین اول)" value="auto" />
+          <v-radio label="انتخاب دستی" value="manual" />
+        </v-radio-group>
+        <div v-if="model.teachers_mode === 'manual'" class="mt-3">
+          <div class="caption grey--text mb-2">
+            از «لیست مدرس‌ها»؛ به همین ترتیب نشان داده می‌شوند (صفحه‌ی اصلی ۶ نفر اول، صفحه‌ی حضوری تا ۱۲ نفر).
+          </div>
+          <TeacherPicker v-model="model.hub_teachers" />
+        </div>
+
+        <v-divider class="my-6" />
         <FormPicker
           v-model="model.consult_form_id"
           :initial="model.consult_form"
@@ -129,13 +142,21 @@
 <script>
 import FormPicker from '~/components/in-person/FormPicker';
 import MediaInput from '~/components/in-person/MediaInput';
+import TeacherPicker from '~/components/in-person/TeacherPicker';
 import { IN_PERSON_HUB, IN_PERSON_MEDIA } from '~/api';
 
 export default {
-  components: { FormPicker, MediaInput },
+  components: { FormPicker, MediaInput, TeacherPicker },
   props: { value: { type: Boolean, default: false } },
   data: () => ({
-    model: { banners: [], videos: [], consult_form_id: null, consult_form: null },
+    model: {
+      banners: [],
+      videos: [],
+      consult_form_id: null,
+      consult_form: null,
+      teachers_mode: 'auto',
+      hub_teachers: []
+    },
     saving: false,
     uploading: false
   }),
@@ -152,7 +173,14 @@ export default {
           banners: data.banners || [],
           videos: data.videos || [],
           consult_form_id: data.consult_form_id,
-          consult_form: data.consult_form
+          consult_form: data.consult_form,
+          teachers_mode: data.teachers_mode || 'auto',
+          hub_teachers: (data.teacher_cards || []).map((t) => ({
+            teacher_id: t.id,
+            name: t.name,
+            role: t.role || '',
+            bio: ''
+          }))
         };
       } catch (e) {
         this.errorHandler(e);
@@ -198,7 +226,12 @@ export default {
         await this.$axios.$put(IN_PERSON_HUB(), {
           videos,
           banners,
-          consult_form_id: this.model.consult_form_id || null
+          consult_form_id: this.model.consult_form_id || null,
+          teachers_mode: this.model.teachers_mode,
+          teacher_ids: this.model.hub_teachers
+            .map((t) => t.teacher_id)
+            .filter(Boolean)
+            .slice(0, 12)
         });
         this.$toast.success('ذخیره شد');
         this.$emit('input', false);

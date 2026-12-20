@@ -127,70 +127,70 @@
                 </div>
                 <p class="caption grey--text mt-2 mb-0">
                   روی سایت به‌جای تاریخ، فقط «{{ monthLabel }}» نوشته می‌شود و کلاس در تقویم «ماهانه» دیده می‌شود. مهلت
-                  ثبت‌نام خودکار ندارد (اگر خواستید در «ظرفیت، مهلت و محل» دستی بگذارید). بعد از پایان ماه، «برگزار
-                  شد». وقتی روزها معلوم شد، «تاریخ دقیق جلسه‌ها» را بزنید.
+                  ثبت‌نام خودکار ندارد (اگر خواستید در «ظرفیت، مهلت و محل» دستی بگذارید). بعد از پایان ماه، «برگزار شد».
+                  وقتی روزها معلوم شد، «تاریخ دقیق جلسه‌ها» را بزنید.
                 </p>
               </div>
               <template v-else>
-              <div v-for="(s, i) in model.sessions" :key="i" class="d-flex align-center flex-wrap mb-2">
-                <span class="ml-2 grey--text">{{ i + 1 }}</span>
-                <div class="ml-2" style="width: 220px">
-                  <date-picker
-                    v-model="s.date"
-                    color="#3AD4A7"
-                    display-format="dddd jD jMMMM jYYYY"
-                    format="YYYY-MM-DD"
-                    input-class="ip-date"
-                    placeholder="تاریخ"
-                    auto-submit
+                <div v-for="(s, i) in model.sessions" :key="i" class="d-flex align-center flex-wrap mb-2">
+                  <span class="ml-2 grey--text">{{ i + 1 }}</span>
+                  <div class="ml-2" style="width: 220px">
+                    <date-picker
+                      v-model="s.date"
+                      color="#3AD4A7"
+                      display-format="dddd jD jMMMM jYYYY"
+                      format="YYYY-MM-DD"
+                      input-class="ip-date"
+                      placeholder="تاریخ"
+                      auto-submit
+                    />
+                  </div>
+                  <v-text-field
+                    v-model="s.start_time"
+                    class="ml-2 latin"
+                    dense
+                    hide-details
+                    outlined
+                    placeholder="10:00"
+                    style="max-width: 90px"
                   />
+                  <span class="ml-2">تا</span>
+                  <v-text-field
+                    v-model="s.end_time"
+                    class="ml-2 latin"
+                    dense
+                    hide-details
+                    outlined
+                    placeholder="14:00"
+                    style="max-width: 90px"
+                  />
+                  <v-text-field
+                    v-model="s.title"
+                    class="ml-2"
+                    dense
+                    hide-details
+                    outlined
+                    placeholder="موضوع جلسه (اختیاری)"
+                  />
+                  <v-btn color="error" icon small @click="model.sessions.splice(i, 1)"
+                    ><v-icon small>mdi-close</v-icon></v-btn
+                  >
                 </div>
-                <v-text-field
-                  v-model="s.start_time"
-                  class="ml-2 latin"
-                  dense
-                  hide-details
-                  outlined
-                  placeholder="10:00"
-                  style="max-width: 90px"
-                />
-                <span class="ml-2">تا</span>
-                <v-text-field
-                  v-model="s.end_time"
-                  class="ml-2 latin"
-                  dense
-                  hide-details
-                  outlined
-                  placeholder="14:00"
-                  style="max-width: 90px"
-                />
-                <v-text-field
-                  v-model="s.title"
-                  class="ml-2"
-                  dense
-                  hide-details
-                  outlined
-                  placeholder="موضوع جلسه (اختیاری)"
-                />
-                <v-btn color="error" icon small @click="model.sessions.splice(i, 1)"
-                  ><v-icon small>mdi-close</v-icon></v-btn
+                <v-btn color="primary" depressed rounded small text @click="addSession"
+                  ><v-icon small>mdi-plus</v-icon>افزودن جلسه</v-btn
                 >
-              </div>
-              <v-btn color="primary" depressed rounded small text @click="addSession"
-                ><v-icon small>mdi-plus</v-icon>افزودن جلسه</v-btn
-              >
-              <v-btn v-if="model.sessions.length" depressed rounded small text @click="repeatWeekly"
-                >تکرار هفتگی جلسه‌ی آخر</v-btn
-              >
-              <v-text-field
-                v-if="!model.sessions.length"
-                v-model="model.start_label"
-                class="mt-3"
-                hint="فقط وقتی تاریخ دقیق معلوم نیست؛ تا تاریخ وارد نشود کلاس خودکار به آرشیو نمی‌رود."
-                label="شروع (متن)، مثلاً «شروع ترم: آذر ۱۴۰۵»"
-                outlined
-                persistent-hint
-              />
+                <v-btn v-if="model.sessions.length" depressed rounded small text @click="repeatWeekly"
+                  >تکرار هفتگی جلسه‌ی آخر</v-btn
+                >
+                <v-text-field
+                  v-if="!model.sessions.length"
+                  v-model="model.start_label"
+                  class="mt-3"
+                  hint="فقط وقتی تاریخ دقیق معلوم نیست؛ تا تاریخ وارد نشود کلاس خودکار به آرشیو نمی‌رود."
+                  label="شروع (متن)، مثلاً «شروع ترم: آذر ۱۴۰۵»"
+                  outlined
+                  persistent-hint
+                />
               </template>
             </section>
 
@@ -273,43 +273,14 @@
             </section>
 
             <section class="cw__card mb-4">
-              <div class="d-flex align-center mb-3">
+              <div class="d-flex align-center mb-1">
                 <h3>مدرس</h3>
-                <v-spacer />
-                <v-btn
-                  color="primary"
-                  depressed
-                  rounded
-                  x-small
-                  @click="model.teachers.push({ name: '', role: '', bio: '', photo: '' })"
-                >
-                  <v-icon x-small>mdi-plus</v-icon>افزودن مدرس
-                </v-btn>
               </div>
-              <div v-for="(t, i) in model.teachers" :key="i" class="ip-teacher mb-3">
-                <v-row dense>
-                  <v-col cols="12" md="4"><MediaInput v-model="t.photo" label="عکس" /></v-col>
-                  <v-col cols="12" md="8">
-                    <div class="d-flex">
-                      <v-text-field v-model="t.name" class="ml-2" dense label="نام" outlined />
-                      <v-text-field v-model="t.role" dense label="عنوان (مثلاً استایلیست)" outlined />
-                      <v-btn color="error" icon small @click="model.teachers.splice(i, 1)"
-                        ><v-icon small>mdi-close</v-icon></v-btn
-                      >
-                    </div>
-                    <v-textarea v-model="t.bio" auto-grow dense label="معرفی کوتاه" outlined rows="2" />
-                    <v-text-field v-model="t.instagram" class="latin" dense label="اینستاگرام (اختیاری)" outlined />
-                    <v-text-field
-                      v-model="t.brands"
-                      dense
-                      hint="با «،» جدا کنید؛ مثلاً: حبرات، هفته‌ی مد تهران"
-                      label="برندهای همکار (اختیاری)"
-                      outlined
-                      persistent-hint
-                    />
-                  </v-col>
-                </v-row>
+              <div class="caption grey--text mb-3">
+                از «لیست مدرس‌ها» انتخاب کنید؛ اسم، عنوان، معرفی و عکس از همان لیست می‌آید و با ویرایش آن‌جا همه‌جا عوض
+                می‌شود. ترتیب با فلش‌ها.
               </div>
+              <TeacherPicker v-model="model.teachers" />
             </section>
           </v-tab-item>
 
@@ -576,6 +547,7 @@ import ListEditor from '~/components/in-person/ListEditor';
 import GalleryEditor from '~/components/in-person/GalleryEditor';
 import FormPicker from '~/components/in-person/FormPicker';
 import LocationsDialog from '~/components/in-person/LocationsDialog';
+import TeacherPicker from '~/components/in-person/TeacherPicker';
 import GuidePanel from '~/components/panel/GuidePanel';
 
 const TAB_KEYS = ['info', 'register', 'content', 'media', 'seo'];
@@ -602,7 +574,16 @@ const TAB_GUIDE = {
 };
 
 export default {
-  components: { datePicker, MediaInput, ListEditor, GalleryEditor, FormPicker, LocationsDialog, GuidePanel },
+  components: {
+    datePicker,
+    MediaInput,
+    ListEditor,
+    GalleryEditor,
+    FormPicker,
+    LocationsDialog,
+    GuidePanel,
+    TeacherPicker
+  },
   data: () => ({
     model: null,
     preview: null,
