@@ -99,18 +99,11 @@
         </div>
 
         <v-divider class="my-6" />
-        <h4 class="mb-1">مدرس‌های صفحه‌ی حضوری و صفحه‌ی اصلی</h4>
-        <v-radio-group v-model="model.teachers_mode" class="mt-1" dense hide-details row>
-          <v-radio label="خودکار (مدرس‌های کلاس‌ها، جدیدترین اول)" value="auto" />
-          <v-radio label="انتخاب دستی" value="manual" />
-        </v-radio-group>
-        <div v-if="model.teachers_mode === 'manual'" class="mt-3">
-          <div class="caption grey--text mb-2">
-            از «لیست مدرس‌ها»؛ به همین ترتیب نشان داده می‌شوند (صفحه‌ی اصلی ۶ نفر اول، صفحه‌ی حضوری تا ۱۲ نفر).
-          </div>
-          <TeacherPicker v-model="model.hub_teachers" />
+        <div class="caption grey--text">
+          مدرس‌های این صفحه و صفحه‌ی اصلی حالا در
+          <nuxt-link to="/site-home?tab=teachers">محتوای سایت ← صفحه‌ی اصلی ← مدرس‌ها</nuxt-link>
+          چیده می‌شوند.
         </div>
-
         <v-divider class="my-6" />
         <div class="caption grey--text">
           فرم دکمه‌ی «مشاوره‌ی رایگان» سایت حالا در
@@ -129,11 +122,10 @@
 
 <script>
 import MediaInput from '~/components/in-person/MediaInput';
-import TeacherPicker from '~/components/in-person/TeacherPicker';
 import { IN_PERSON_HUB, IN_PERSON_MEDIA } from '~/api';
 
 export default {
-  components: { MediaInput, TeacherPicker },
+  components: { MediaInput },
   props: { value: { type: Boolean, default: false } },
   data: () => ({
     model: {
@@ -212,12 +204,7 @@ export default {
           }));
         await this.$axios.$put(IN_PERSON_HUB(), {
           videos,
-          banners,
-          teachers_mode: this.model.teachers_mode,
-          teacher_ids: this.model.hub_teachers
-            .map((t) => t.teacher_id)
-            .filter(Boolean)
-            .slice(0, 12)
+          banners
         });
         this.$toast.success('ذخیره شد');
         this.$emit('input', false);

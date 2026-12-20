@@ -22,6 +22,7 @@
         <v-tab>مینی‌مستر</v-tab>
         <v-tab>ترتیب بخش‌ها</v-tab>
         <v-tab>مشاوره</v-tab>
+        <v-tab>مدرس‌ها</v-tab>
         <v-tab>سؤالات پرتکرار</v-tab>
       </v-tabs>
       <v-divider />
@@ -452,6 +453,23 @@
           </div>
         </v-tab-item>
 
+        <!-- teachers (stored with the in-person hub settings: in-person-hub.teacher_ids) -->
+        <v-tab-item>
+          <div class="pa-4">
+            <h4 class="mb-1">مدرس‌های صفحه‌ی اصلی و صفحه‌ی کلاس‌های حضوری</h4>
+            <v-radio-group v-model="teachers.mode" class="mt-1" dense hide-details row>
+              <v-radio label="خودکار (مدرس‌های کلاس‌ها، جدیدترین اول)" value="auto" />
+              <v-radio label="انتخاب دستی" value="manual" />
+            </v-radio-group>
+            <div v-if="teachers.mode === 'manual'" class="mt-3">
+              <div class="caption grey--text mb-2">
+                به همین ترتیب نشان داده می‌شوند: صفحه‌ی اصلی ۶ نفر اول، صفحه‌ی حضوری تا ۱۲ نفر.
+              </div>
+              <TeacherPicker v-model="teachers.list" />
+            </div>
+          </div>
+        </v-tab-item>
+
         <!-- faq -->
         <v-tab-item>
           <div class="caption grey--text mb-4">
@@ -478,11 +496,12 @@
 
 <script>
 import FormPicker from '~/components/in-person/FormPicker';
+import TeacherPicker from '~/components/in-person/TeacherPicker';
 import MediaInput from '~/components/in-person/MediaInput';
 import { SITE_HOME, SITE_HOME_SEARCH, SITE_MEDIA, PUBLIC_DEPARTMENTS, IN_PERSON, IN_PERSON_HUB } from '~/api';
 import { HOME_DEFAULTS, SITE_BASE, CARD_TYPES } from '~/utils/site-home';
 
-const TAB_KEYS = ['hero', 'stats', 'paths', 'mini', 'sections', 'consult', 'faq'];
+const TAB_KEYS = ['hero', 'stats', 'paths', 'mini', 'sections', 'consult', 'teachers', 'faq'];
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 // کلید ثابت هر ردیف (ذخیره نمی‌شود) تا بعد از حذف/جابه‌جایی، عکس ردیف قبلی روی ردیف بعدی نماند
@@ -490,11 +509,12 @@ let uid = 0;
 const nk = () => ++uid;
 
 export default {
-  components: { FormPicker, MediaInput },
+  components: { FormPicker, MediaInput, TeacherPicker },
   data: () => ({
     tab: 0,
     // فرم مشاوره‌ی کل سایت (در API کنار تنظیمات صفحه‌ی حضوری ذخیره می‌شود: in-person-hub.consult_form_id)
     consult: { id: null, form: null, was: null },
+    teachers: { mode: 'auto', list: [], was: '' },
     loading: false,
     saving: false,
     saved: false,
@@ -598,6 +618,15 @@ export default {
       const v = list.splice(i, 1)[0];
       list.splice(i + d, 0, v);
     },
+    teachersKey() {
+      return JSON.stringify([this.teachers.mode, this.teacherIds()]);
+    },
+    teacherIds() {
+      return this.teachers.list
+        .map((t) => t.teacher_id)
+        .filter(Boolean)
+        .slice(0, 12);
+    },
     async loadConsult() {
       try {
         const { data } = await this.$axios.$get(IN_PERSON_HUB());
@@ -606,6 +635,14 @@ export default {
           form: data.consult_form || null,
           was: data.consult_form_id || null
         };
+        const list = (data.teacher_cards || []).map((t) => ({
+          teacher_id: t.id,
+          name: t.name,
+          role: t.role || '',
+          bio: ''
+        }));
+        this.teachers = { mode: data.teachers_mode || 'auto', list, was: '' };
+        this.teachers.was = this.teachersKey();
       } catch (e) {}
     },
     async fetch() {
@@ -719,6 +756,13 @@ export default {
         await this.$axios.$put(SITE_HOME(), this.payload());
         if ((this.consult.id || null) !== this.consult.was) {
           await this.$axios.$put(IN_PERSON_HUB(), { consult_form_id: this.consult.id || null });
+        }
+        if (this.teachersKey() !== this.teachers.was) {
+          await this.$axios.$put(IN_PERSON_HUB(), {
+            teachers_mode: this.teachers.mode,
+            teacher_ids: this.teacherIds()
+          });
+          this.teachers.was = this.teachersKey();
         }
         this.$toast.success('ذخیره شد؛ تا یکی دو دقیقه‌ی دیگر روی سایت دیده می‌شود');
         await this.fetch();
