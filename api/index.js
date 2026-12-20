@@ -82,6 +82,7 @@ export const UTM_LINK = (payload = '') => `/admin/utm-link/${payload}`;
 export const SHORT_LINK = (payload = '') => `/admin/short-link/${payload}`;
 export const LINK_PAGES = () => '/admin/links/pages';
 export const HEATMAP = (path = '') => `/admin/heatmap${path}`;
+export const LESSON_REPORT = (path = '') => `/admin/lesson-report${path}`;
 
 // site content (home page) edited from the panel
 export const SITE_HOME = () => '/admin/site-home';

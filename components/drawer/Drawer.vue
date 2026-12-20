@@ -83,7 +83,7 @@
 
 <script>
 import { panelRole, ROLE_PAGES, MK_SEEN_KEY } from '~/utils/panel-roles';
-import { MARKETING } from '~/api';
+import { MARKETING, LESSON_REPORT } from '~/api';
 import { MENU, flatMenu } from '~/utils/panel-menu';
 
 const QUERY_ITEMS = flatMenu().filter((x) => x.path.includes('?'));
@@ -95,7 +95,9 @@ export default {
     miniDrawer: false,
     opened: {},
     mkNew: 0,
-    mkTimer: null
+    mkTimer: null,
+    reportNew: 0,
+    reportTimer: null
   }),
   computed: {
     role() {
@@ -108,7 +110,13 @@ export default {
       return this.miniDrawer || this.$vuetify.breakpoint.mdAndDown;
     },
     sections() {
-      if (this.role === 'administrator') return MENU;
+      if (this.role === 'administrator') {
+        // عدد گزارش‌های مشکلِ تازه کنار «گزارش‌های مشکل»
+        return MENU.map((sec) => ({
+          ...sec,
+          items: sec.items.map((it) => (it.path === '/lesson-report' ? { ...it, badge: this.reportNew } : it))
+        }));
+      }
       return [
         {
           items: (ROLE_PAGES[this.role] || []).map((p) => ({
@@ -130,6 +138,11 @@ export default {
     }
   },
   mounted() {
+    if (this.role === 'administrator') {
+      this.fetchReportNew();
+      this.reportTimer = setInterval(this.fetchReportNew, 120000);
+      this.$nuxt.$on('lesson-report-count', this.onReportCount);
+    }
     // مارکتینگ: تعداد لید جدید از آخرین بازدید «گزارش محصول» (هر ۲ دقیقه)
     if (this.role !== 'marketing') return;
     this.fetchMkNew();
@@ -138,6 +151,8 @@ export default {
   },
   beforeDestroy() {
     clearInterval(this.mkTimer);
+    clearInterval(this.reportTimer);
+    this.$nuxt.$off('lesson-report-count', this.onReportCount);
     this.$nuxt.$off('mk-products-seen', this.onMkSeen);
   },
   methods: {
@@ -167,6 +182,14 @@ export default {
         return;
       }
       this.$set(this.opened, it.key, !this.isOpen(it));
+    },
+    onReportCount(n) {
+      this.reportNew = n;
+    },
+    async fetchReportNew() {
+      try {
+        this.reportNew = (await this.$axios.$get(LESSON_REPORT('/count'))).data.new;
+      } catch (e) {}
     },
     onMkSeen() {
       this.mkNew = 0;
