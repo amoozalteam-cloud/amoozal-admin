@@ -76,6 +76,8 @@ export const emptyClass = () => ({
     includes: [],
     quotes: [],
     partners: [],
+    // «اساتید مهمان»، «اعضای پنل» و …: {title, desc, style: cards|compact, people: [{teacher_id, name}]}
+    people_groups: [],
     price_before: null
   },
   gallery: [],
@@ -99,4 +101,10 @@ export const JALALI_MONTHS = [
   'دی',
   'بهمن',
   'اسفند'
+];
+
+// گروه‌های آماده‌ی مینی‌مستر
+export const MINI_GROUPS = () => [
+  { title: 'اساتید مهمان', desc: '', style: 'cards', people: [] },
+  { title: 'اعضای پنل', desc: '', style: 'compact', people: [] }
 ];

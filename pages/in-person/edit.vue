@@ -282,6 +282,18 @@
               </div>
               <TeacherPicker v-model="model.teachers" />
             </section>
+
+            <section class="cw__card mb-4">
+              <h3 class="mb-1">
+                {{ model.kind === 'mini' ? 'اساتید مهمان و اعضای پنل' : 'گروه‌های افراد (اختیاری)' }}
+              </h3>
+              <div class="caption grey--text mb-3">
+                در صفحه‌ی کلاس بعد از «با چه کسی یاد می‌گیری؟» می‌آیند؛ افراد از «لیست مدرس‌ها» انتخاب می‌شوند و کلیک
+                روی هر نفر پنجره‌ی معرفی او را باز می‌کند. «کارت عکس» برای مهمان‌ها، «عکس گرد کوچک» برای فهرست‌های بلند
+                (مثل داوران). گروه خالی روی سایت نشان داده نمی‌شود.
+              </div>
+              <PeopleGroups v-model="model.content.people_groups" />
+            </section>
           </v-tab-item>
 
           <!-- ۲. ثبت‌نام و فرم -->
@@ -540,7 +552,8 @@
 <script>
 import datePicker from 'vue-persian-datetime-picker';
 import { IN_PERSON, IN_PERSON_LOCATION } from '~/api';
-import { KINDS, MODES, STATE_COLORS, TOPICS, emptyClass, JALALI_MONTHS } from '~/utils/in-person';
+import { KINDS, MODES, STATE_COLORS, TOPICS, emptyClass, JALALI_MONTHS, MINI_GROUPS } from '~/utils/in-person';
+import PeopleGroups from '~/components/in-person/PeopleGroups';
 import { SITE_BASE } from '~/utils/form-builder';
 import MediaInput from '~/components/in-person/MediaInput';
 import ListEditor from '~/components/in-person/ListEditor';
@@ -582,7 +595,8 @@ export default {
     FormPicker,
     LocationsDialog,
     GuidePanel,
-    TeacherPicker
+    TeacherPicker,
+    PeopleGroups
   },
   data: () => ({
     model: null,
@@ -689,6 +703,11 @@ export default {
   watch: {
     '$route.query.tab'() {
       this.tab = this.tabFromQuery();
+    },
+    // مینی‌مستر: «اساتید مهمان» و «اعضای پنل» آماده
+    'model.kind'(k) {
+      if (k === 'mini' && this.model.content && !(this.model.content.people_groups || []).length)
+        this.model.content.people_groups = MINI_GROUPS();
     }
   },
   created() {
@@ -719,6 +738,8 @@ export default {
     normalize(d) {
       const m = Object.assign(emptyClass(), d);
       m.content = Object.assign(emptyClass().content, d.content || {});
+      if (!Array.isArray(m.content.people_groups)) m.content.people_groups = [];
+      if (m.kind === 'mini' && !m.content.people_groups.length) m.content.people_groups = MINI_GROUPS();
       m.seo = Object.assign({ title: '', description: '' }, d.seo || {});
       // «برای چه کسانی»: متن ساده یا {text, image} ← در ویرایشگر همیشه {text, image}
       m.content.for_whom = (m.content.for_whom || []).map((x) =>

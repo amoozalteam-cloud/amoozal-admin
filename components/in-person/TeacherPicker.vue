@@ -29,7 +29,7 @@
         </template>
       </v-autocomplete>
       <v-btn color="primary" depressed rounded small @click="openForm(null)">
-        <v-icon small>mdi-plus</v-icon>مدرس تازه
+        <v-icon small>mdi-plus</v-icon>{{ compact ? 'نفر تازه' : 'مدرس تازه' }}
       </v-btn>
     </div>
 
@@ -50,7 +50,7 @@
           <small
             >{{ byId[t.teacher_id].role || 'عنوان ندارد' }}{{ byId[t.teacher_id].bio ? '' : ' · بدون معرفی' }}</small
           >
-          <div class="tp-extra">
+          <div v-if="!compact" class="tp-extra">
             <v-text-field
               v-model="t.instagram"
               class="latin"
@@ -74,7 +74,9 @@
       </template>
       <v-btn color="error" icon small @click="remove(i)"><v-icon small>mdi-close</v-icon></v-btn>
     </div>
-    <p v-if="!value.length" class="caption grey--text mb-0">هنوز مدرسی انتخاب نشده.</p>
+    <p v-if="!value.length" class="caption grey--text mb-0">
+      {{ compact ? 'هنوز کسی انتخاب نشده.' : 'هنوز مدرسی انتخاب نشده.' }}
+    </p>
 
     <v-dialog v-if="form.show" v-model="form.show" content-class="rounded-xl" width="560">
       <TeacherForm :data="form.data" :editMode="!!form.data" @close="form.show = false" @done="afterSave" />
@@ -97,7 +99,11 @@ const norm = (t) =>
 
 export default {
   components: { TeacherForm },
-  props: { value: { type: Array, default: () => [] } },
+  props: {
+    value: { type: Array, default: () => [] },
+    // گروه‌های مهمان/پنل: بدون اینستاگرام و برندها
+    compact: { type: Boolean, default: false }
+  },
   data: () => ({ list: [], loading: false, pickKey: 0, form: { show: false, data: null, pendingAdd: false } }),
   computed: {
     byId() {
