@@ -226,6 +226,7 @@
               :items="packageOptions"
               :loading="searching"
               :value="current.start_card"
+              :search-input.sync="startQ"
               class="mt-4"
               hide-details
               item-text="title"
@@ -331,6 +332,7 @@ export default {
     classes: [],
     siteBase: SITE_BASE,
     searchQ: '',
+    startQ: '',
     searchItems: [],
     searching: false,
     pickKey: 0,
@@ -375,6 +377,12 @@ export default {
   },
   watch: {
     searchQ(q) {
+      clearTimeout(this.searchTimer);
+      this.searchTimer = setTimeout(() => this.search(q || ''), 300);
+    },
+    // the start package box searches by what is typed in it too
+    startQ(q) {
+      if (this.current && this.current.start_card && q === this.current.start_card.title) return;
       clearTimeout(this.searchTimer);
       this.searchTimer = setTimeout(() => this.search(q || ''), 300);
     }
