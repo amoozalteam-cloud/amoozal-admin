@@ -463,7 +463,7 @@
             </v-radio-group>
             <div v-if="teachers.mode === 'manual'" class="mt-3">
               <div class="caption grey--text mb-2">
-                به همین ترتیب نشان داده می‌شوند: صفحه‌ی اصلی ۶ نفر اول، صفحه‌ی حضوری تا ۱۲ نفر.
+                به همین ترتیب نشان داده می‌شوند (تا ۱۲ نفر). صفحه‌ی اصلی در دسکتاپ ۶ نفر را نشان می‌دهد و بقیه با فلش دیده می‌شوند؛ در موبایل با کشیدن.
               </div>
               <TeacherPicker v-model="teachers.list" />
             </div>
