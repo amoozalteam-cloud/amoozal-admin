@@ -50,6 +50,14 @@
           <small
             >{{ byId[t.teacher_id].role || 'عنوان ندارد' }}{{ byId[t.teacher_id].bio ? '' : ' · بدون معرفی' }}</small
           >
+          <v-text-field
+            v-model="t.class_role"
+            class="tp-role"
+            dense
+            hide-details
+            label="عنوان در همین کلاس (اختیاری؛ مثلاً «راهبر دوره»)"
+            outlined
+          />
           <div v-if="!compact" class="tp-extra">
             <v-text-field
               v-model="t.instagram"
@@ -229,6 +237,10 @@ export default {
 }
 .tp-warn {
   color: #b26a00 !important;
+}
+.tp-role {
+  margin-top: 8px;
+  max-width: 360px;
 }
 .tp-extra {
   display: flex;
