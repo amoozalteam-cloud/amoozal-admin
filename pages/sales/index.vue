@@ -45,6 +45,15 @@
       </v-menu>
     </div>
     <div class="period">{{ periodText }}</div>
+    <div v-if="tab === 'summary' || tab === 'purchases'" class="srcs">
+      <span
+        v-for="o in sourceOpts"
+        :key="o.text"
+        :class="{ on: filter.source === o.value }"
+        @click="setSource(o.value)"
+        >{{ o.text }}</span
+      >
+    </div>
 
     <div class="tabs">
       <span v-for="t in tabs" :key="t.key" :class="{ on: tab === t.key }" @click="setTab(t.key)"
@@ -66,6 +75,7 @@
             <div :class="['d', delta(summary.sales.revenue, summary.sales.previous.revenue).cls]">
               {{ delta(summary.sales.revenue, summary.sales.previous.revenue).text }}
             </div>
+            <div v-if="srcSplit" class="split">{{ srcSplit.amount }}</div>
           </div>
           <div class="kpi">
             <small>خرید موفق</small>
@@ -73,6 +83,7 @@
             <div :class="['d', delta(summary.sales.count, summary.sales.previous.count).cls]">
               {{ delta(summary.sales.count, summary.sales.previous.count).text }}
             </div>
+            <div v-if="srcSplit" class="split">{{ srcSplit.count }}</div>
           </div>
           <div class="kpi">
             <small>روش پرداخت</small>
@@ -140,9 +151,37 @@
               <span
                 >{{ k.label }} <small>({{ faNum(k.count) }} خرید)</small></span
               >
-              <div class="bar"><u :style="{ width: pct(k.amount, maxKind) }" /></div>
+              <div class="bar">
+                <u :style="{ width: pct(k.amount - (k.didar || 0), maxKind) }" /><u
+                  v-if="k.didar"
+                  class="dd"
+                  :style="{ width: pct(k.didar, maxKind) }"
+                />
+              </div>
               <b>{{ money(k.amount) }}</b>
             </div>
+            <div v-if="hasDidar" class="lg mt-1">
+              <span><i class="p" />سایت</span><span><i class="dd" />دیدار</span>
+            </div>
+            <template v-if="summary.didar">
+              <h3 class="mt-5">نیاز به بررسی در دیدار <span>در جمع فروش نیست</span></h3>
+              <div
+                v-for="f in summary.didar.review"
+                :key="f.key"
+                :class="['topic', { click: f.count }]"
+                @click="f.count && goFlag(f.key)"
+              >
+                <span
+                  ><span :class="['tg', 'f-' + f.key]">{{ f.label }}</span></span
+                >
+                <b>{{ faNum(f.count) }}</b>
+              </div>
+              <div class="grey--text text-caption mt-1">
+                معامله‌های موفق کارشناسان در دیدار هر ۱۰ دقیقه خوانده می‌شود<template v-if="summary.didar.synced_at">
+                  · آخرین بار {{ ago(summary.didar.synced_at) }}</template
+                >. «احتمالاً تکراری» = همان مخاطب و همان محصول تا ۱۴ روز بعد از پرداخت در سایت.
+              </div>
+            </template>
             <h3 class="mt-5">بیشترین لید <span>بر اساس موضوع</span></h3>
             <div
               v-for="(t, i) in summary.leads.top"
@@ -217,6 +256,15 @@
             hide-details
             outlined
             label="درگاه"
+            @change="reload"
+          />
+          <v-select
+            v-model="filter.flag"
+            :items="flagOpts"
+            dense
+            hide-details
+            outlined
+            label="بررسی دیدار"
             @change="reload"
           />
         </template>
@@ -296,7 +344,21 @@
           <span class="grey--text text--darken-1">{{ item.source }}</span>
         </template>
         <template #[`item.amount`]="{ item }">
-          {{ item.amount ? money(item.amount) : '' }}
+          <span v-if="item.flag" :class="{ strike: item.flag === 'duplicate' }">{{
+            item.raw_amount ? money(item.raw_amount) : '—'
+          }}</span>
+          <template v-else>{{ item.amount ? money(item.amount) : '' }}</template>
+        </template>
+        <template #[`item.source_label`]="{ item }">
+          <span :class="['tg', item.source === 'didar' ? 'src-d' : 'src-s']">{{ item.source_label }}</span>
+          <span v-if="item.flag" :class="['tg', 'f-' + item.flag]" :title="item.flag_note">{{ item.flag_label }}</span>
+          <div v-if="item.flag_note" class="grey--text text-caption">{{ item.flag_note }}</div>
+        </template>
+        <template #[`item.gateway_label`]="{ item }">
+          <template v-if="item.source === 'didar'"
+            >{{ item.owner || 'کارشناس' }} <small class="grey--text">(دیدار)</small></template
+          >
+          <template v-else>{{ item.gateway_label }}</template>
         </template>
         <template #[`item.at`]="{ item }">
           <span class="grey--text">{{ dateTime(item.at) }}</span>
@@ -351,7 +413,17 @@ export default {
     summary: null,
     list: { items: [], meta: {} },
     page: 1,
-    filter: { kind: null, status: null, gateway: null, mode: 'expire', q: '', title: '', product: null },
+    filter: {
+      kind: null,
+      status: null,
+      gateway: null,
+      mode: 'expire',
+      q: '',
+      title: '',
+      product: null,
+      source: null,
+      flag: null
+    },
     catalog: [],
     newLeads: 0,
     loading: { summary: false, list: false, export: false },
@@ -389,13 +461,27 @@ export default {
       { text: 'تمدید با مدرک', value: 'extended' },
       { text: 'پکیج', value: 'package' },
       { text: 'فرم / کارگاه', value: 'form' },
-      { text: 'کارگاه (قدیمی)', value: 'workshop' }
+      { text: 'کارگاه (قدیمی)', value: 'workshop' },
+      { text: 'مینی‌مستر (دیدار)', value: 'mini' },
+      { text: 'سایر (دیدار)', value: 'other' }
+    ],
+    sourceOpts: [
+      { text: 'همه', value: null },
+      { text: 'سایت', value: 'site' },
+      { text: 'دیدار', value: 'didar' }
+    ],
+    flagOpts: [
+      { text: 'همه', value: null },
+      { text: 'احتمالاً تکراری', value: 'duplicate' },
+      { text: 'بدون مبلغ', value: 'no_amount' },
+      { text: 'مبلغ مشکوک', value: 'suspect' }
     ],
     gateways: [
       { text: 'همه', value: null },
       { text: 'بانکی', value: 'bank' },
       { text: 'اسنپ‌پی', value: 'snappay' },
-      { text: 'ثبت دستی', value: 'manual' }
+      { text: 'ثبت دستی', value: 'manual' },
+      { text: 'دیدار (کارشناس)', value: 'didar' }
     ]
   }),
   computed: {
@@ -436,7 +522,8 @@ export default {
           h('نام', 'name'),
           h('موبایل', 'mobile_number'),
           h('عنوان', 'title'),
-          h('درگاه', 'gateway_label'),
+          h('منبع', 'source_label'),
+          h('درگاه / کارشناس', 'gateway_label'),
           h('کد تخفیف', 'discount_code'),
           h('مبلغ (تومان)', 'amount'),
           h('زمان', 'at')
@@ -472,6 +559,20 @@ export default {
     },
     maxLeads() {
       return Math.max(1, ...this.summary.series.map((b) => Math.max(b.leads, b.purchases)));
+    },
+    hasDidar() {
+      return this.summary && this.summary.sales.kinds.some((k) => k.didar);
+    },
+    srcSplit() {
+      const src = this.summary && this.summary.sales.sources;
+      if (!src || this.filter.source) return null;
+      const s = src.find((x) => x.key === 'site') || {};
+      const d = src.find((x) => x.key === 'didar') || {};
+      if (!d.count) return null;
+      return {
+        amount: `سایت ${this.money(s.amount || 0)} · دیدار ${this.money(d.amount || 0)}`,
+        count: `سایت ${this.faNum(s.count || 0)} · دیدار ${this.faNum(d.count || 0)}`
+      };
     },
     maxKind() {
       return Math.max(1, ...this.summary.sales.kinds.map((k) => k.amount));
@@ -514,9 +615,29 @@ export default {
     setTab(key) {
       if (this.tab === key) return;
       this.tab = key;
-      this.filter = { kind: null, status: null, gateway: null, mode: 'expire', q: '', title: '', product: null };
+      this.filter = {
+        kind: null,
+        status: null,
+        gateway: null,
+        mode: 'expire',
+        q: '',
+        title: '',
+        product: null,
+        source: this.filter.source,
+        flag: null
+      };
       this.$router.replace({ query: key === 'summary' ? {} : { tab: key } });
       this.load();
+    },
+    setSource(v) {
+      this.filter.source = v;
+      this.load();
+    },
+    goFlag(flag) {
+      this.setTab('purchases');
+      this.filter.source = 'didar';
+      this.filter.flag = flag;
+      this.reload();
     },
     goLeads(f) {
       this.setTab('leads');
@@ -558,7 +679,13 @@ export default {
           title: this.filter.title || undefined,
           product: this.filter.product || undefined
         });
-      if (this.tab === 'purchases') Object.assign(p, { kind: this.filter.kind, gateway: this.filter.gateway });
+      if (this.tab === 'purchases')
+        Object.assign(p, {
+          kind: this.filter.kind,
+          gateway: this.filter.gateway,
+          source: this.filter.source || undefined,
+          flag: this.filter.flag || undefined
+        });
       if (this.tab === 'followup') {
         p.mode = this.filter.mode;
         // پایان دسترسی: پیش‌فرض ۳۰ روز آینده (مگر بازه‌ی دلخواه)
@@ -572,7 +699,11 @@ export default {
     async fetchSummary() {
       this.loading.summary = true;
       try {
-        this.summary = (await this.$axios.$get(SALES('summary'), { params: { from: this.from, to: this.to } })).data;
+        this.summary = (
+          await this.$axios.$get(SALES('summary'), {
+            params: { from: this.from, to: this.to, source: this.filter.source || undefined }
+          })
+        ).data;
       } catch (e) {
         this.error(e);
       }
@@ -886,11 +1017,71 @@ i.p {
   border-radius: 6px;
   height: 8px;
 }
+.topic .bar {
+  display: flex;
+  overflow: hidden;
+}
 .topic .bar u {
   display: block;
   height: 8px;
-  border-radius: 6px;
+  background: #111;
+}
+.topic .bar u.dd,
+.lg i.dd {
   background: #3ad4a7;
+}
+.srcs {
+  display: flex;
+  gap: 6px;
+  margin: -4px 0 12px;
+}
+.srcs span {
+  cursor: pointer;
+  font-size: 12px;
+  padding: 3px 12px;
+  border-radius: 99px;
+  border: 1px solid #ddd;
+  color: #555;
+}
+.srcs span.on {
+  background: #111;
+  border-color: #111;
+  color: #fff;
+}
+.kpi .split {
+  font-size: 11px;
+  opacity: 0.75;
+  margin-top: 4px;
+}
+.tg {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 9px;
+  border-radius: 99px;
+  white-space: nowrap;
+  margin-left: 4px;
+}
+.tg.src-s {
+  background: #111;
+  color: #fff;
+}
+.tg.src-d {
+  background: #3ad4a7;
+  color: #111;
+}
+.tg.f-duplicate,
+.tg.f-suspect {
+  background: #fff6e0;
+  color: #8a5a00;
+  border: 1px solid #f0dca8;
+}
+.tg.f-no_amount {
+  background: #eee;
+  color: #666;
+}
+.strike {
+  text-decoration: line-through;
+  color: #aaa;
 }
 .filters {
   display: flex;
