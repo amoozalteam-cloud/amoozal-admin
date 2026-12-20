@@ -120,31 +120,83 @@
 
           <section class="cw__card">
             <div class="cw__ch">
-              <h3>دوره‌ها و کلاس‌های این موضوع</h3>
-              <small>سایت این‌ها را خودش در صفحه می‌چیند</small>
+              <h3>دوره‌های آنلاین این موضوع</h3>
+              <small>به همین ترتیب در صفحه‌ی موضوع</small>
             </div>
-            <v-row dense>
-              <v-col cols="12" md="6">
-                <v-autocomplete
-                  v-model="current.department"
-                  :items="departments"
-                  clearable
-                  hint="دوره‌های آنلاین و پکیج «پیشنهاد ما برای شروع» از همین دسته؛ خالی = از روی کلمه‌ها"
-                  item-text="title"
-                  item-value="seo_title"
-                  label="دسته‌ی دوره‌های آنلاین"
-                  outlined
-                  persistent-hint
-                />
-              </v-col>
-              <v-col cols="12" md="6">
-                <div class="tp__classes">
-                  <b>{{ fa(classCount(current)) }} کلاس حضوری با این موضوع</b>
-                  <small>موضوع هر کلاس در صفحه‌ی ویرایش همان کلاس انتخاب می‌شود</small>
-                  <nuxt-link to="/in-person">کلاس‌های حضوری ←</nuxt-link>
+            <v-btn-toggle v-model="current.online_mode" class="tp__seg" color="black" dense mandatory rounded>
+              <v-btn small value="auto">خودکار از دسته</v-btn>
+              <v-btn small value="manual">انتخاب دستی</v-btn>
+            </v-btn-toggle>
+            <v-autocomplete
+              v-model="current.department"
+              :hint="
+                current.online_mode === 'manual'
+                  ? 'دکمه‌ی «همه‌ی دوره‌های آنلاین …» زیر بخش به این دسته می‌رود'
+                  : 'دوره‌های آنلاین از همین دسته، به ترتیب سطح؛ خالی = از روی کلمه‌ها'
+              "
+              :items="departments"
+              class="mt-4"
+              clearable
+              item-text="title"
+              item-value="seo_title"
+              label="دسته‌ی دوره‌های آنلاین"
+              outlined
+              persistent-hint
+            />
+            <template v-if="current.online_mode === 'manual'">
+              <v-autocomplete
+                :key="'s' + pickKey"
+                :items="pickOptions"
+                :loading="searching"
+                :search-input.sync="searchQ"
+                class="mt-4"
+                hide-details
+                hide-no-data
+                item-text="title"
+                label="جستجوی دوره یا پکیج… (اسم)"
+                no-filter
+                outlined
+                prepend-inner-icon="mdi-magnify"
+                return-object
+                @change="addPick"
+                @focus="search(searchQ || '')"
+              >
+                <template #item="{ item }">
+                  <span class="tp__ph"><img v-if="item.image" :src="item.image" alt="" /></span>
+                  <span class="tp__opt">
+                    {{ item.title }}
+                    <small v-if="item.meta && item.meta.length">دسته: {{ item.meta.join(' · ') }}</small>
+                  </span>
+                  <span :class="['tp__tg', item.type]">{{ item.type === 'package' ? 'پکیج' : 'دوره' }}</span>
+                </template>
+              </v-autocomplete>
+              <div v-if="!current.picks.length" class="tp__empty">
+                هنوز چیزی انتخاب نشده؛ تا وقتی خالی است صفحه‌ی موضوع بخش آنلاین ندارد.
+              </div>
+              <div v-for="(p, i) in current.picks" :key="p.type + p.id" :class="['tp__pick', { off: !p.published }]">
+                <span class="tp__no">{{ fa(i + 1) }}</span>
+                <span class="tp__ph"><img v-if="p.image" :src="p.image" alt="" /></span>
+                <div class="tp__pt">
+                  <b>{{ p.title }}</b>
+                  <small v-if="!p.published">منتشر نیست؛ در سایت دیده نمی‌شود</small>
+                  <small v-else-if="p.meta && p.meta.length">دسته: {{ p.meta.join(' · ') }}</small>
                 </div>
-              </v-col>
-            </v-row>
+                <span :class="['tp__tg', p.type]">{{ p.type === 'package' ? 'پکیج' : 'دوره' }}</span>
+                <div class="tp__acts">
+                  <v-btn :disabled="i === 0" icon x-small @click="movePick(i, -1)"
+                    ><v-icon small>mdi-arrow-up</v-icon></v-btn
+                  >
+                  <v-btn :disabled="i === current.picks.length - 1" icon x-small @click="movePick(i, 1)"
+                    ><v-icon small>mdi-arrow-down</v-icon></v-btn
+                  >
+                  <v-btn icon x-small @click="current.picks.splice(i, 1)"><v-icon small>mdi-close</v-icon></v-btn>
+                </div>
+              </div>
+              <p class="cw__note mt-3">
+                دوره و پکیج از هر دسته‌ای انتخاب می‌شود. دوره‌ای که از سایت برداشته شود خودکار در صفحه‌ی موضوع دیده
+                نمی‌شود و اینجا با برچسب «منتشر نیست» می‌ماند.
+              </p>
+            </template>
             <v-expansion-panels class="mt-3" flat>
               <v-expansion-panel class="cw__adv">
                 <v-expansion-panel-header>کلمه‌های شناسایی (پیشرفته)</v-expansion-panel-header>
@@ -157,6 +209,58 @@
                 </v-expansion-panel-content>
               </v-expansion-panel>
             </v-expansion-panels>
+          </section>
+
+          <section class="cw__card">
+            <div class="cw__ch">
+              <h3>«پیشنهاد ما برای شروع»</h3>
+              <small>کادر مشکی بالای دوره‌های آنلاین</small>
+            </div>
+            <v-radio-group v-model="current.start_mode" class="mt-0" hide-details row>
+              <v-radio label="خودکار (اولین پکیج دسته)" value="auto" />
+              <v-radio label="انتخاب پکیج" value="pick" />
+              <v-radio label="هیچ‌کدام" value="none" />
+            </v-radio-group>
+            <v-autocomplete
+              v-if="current.start_mode === 'pick'"
+              :items="packageOptions"
+              :loading="searching"
+              :value="current.start_card"
+              class="mt-4"
+              hide-details
+              item-text="title"
+              label="پکیج"
+              no-filter
+              outlined
+              return-object
+              @change="setStart"
+              @focus="search('')"
+            >
+              <template #item="{ item }">
+                <span class="tp__ph"><img v-if="item.image" :src="item.image" alt="" /></span>
+                <span class="tp__opt">{{ item.title }}</span>
+              </template>
+            </v-autocomplete>
+            <p v-if="current.start_mode === 'pick' && !current.start_id" class="tp-warn mt-2 mb-0">
+              پکیجی انتخاب نشده؛ تا انتخاب نشود همان حالت خودکار ذخیره می‌شود.
+            </p>
+          </section>
+
+          <section class="cw__card">
+            <div class="cw__ch">
+              <h3>کلاس‌های حضوری این موضوع</h3>
+              <small>موضوع در صفحه‌ی ویرایش خود هر کلاس انتخاب می‌شود</small>
+            </div>
+            <div v-if="!topicClasses(current).length" class="tp__empty">کلاسی با این موضوع نیست.</div>
+            <div v-for="c in topicClasses(current)" :key="c.id" class="tp__cls">
+              <nuxt-link :to="`/in-person/edit?id=${c.id}`">{{ c.title }}</nuxt-link>
+              <span v-if="!c.topic" class="tp-warn">بی‌موضوع · با کلمه‌ها اینجا آمد ← تعیین موضوع</span>
+              <span v-else-if="showsOnSite(c)" class="tp__ok">● {{ c.state.label }} · در صفحه</span>
+              <span v-else class="tp__mute"
+                >{{ c.published ? (c.state && c.state.label) || '' : 'منتشر نیست' }} · در صفحه نمی‌آید</span
+              >
+            </div>
+            <p class="cw__note mt-3">کلاس برگزارشده، بسته یا منتشرنشده در صفحه‌ی موضوع نمی‌آید.</p>
           </section>
 
           <section class="cw__card">
@@ -195,13 +299,23 @@
 import MediaInput from '~/components/in-person/MediaInput';
 import GuidePanel from '~/components/panel/GuidePanel';
 import FaqRows from '~/components/panel/FaqRows';
-import { SITE_TOPICS, SITE_HOME, SITE_MEDIA, PUBLIC_DEPARTMENTS, IN_PERSON } from '~/api';
+import { SITE_TOPICS, SITE_HOME, SITE_HOME_SEARCH, SITE_MEDIA, PUBLIC_DEPARTMENTS, IN_PERSON } from '~/api';
 import { SITE_BASE } from '~/utils/site-home';
 import { TOPIC_DEFAULTS, topicFaq } from '~/utils/topics';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const defaults = () => ({
-  items: TOPIC_DEFAULTS.map((t) => ({ ...clone(t), department: '', faq: [], shared_faq: true })),
+  items: TOPIC_DEFAULTS.map((t) => ({
+    ...clone(t),
+    department: '',
+    faq: [],
+    shared_faq: true,
+    online_mode: 'auto',
+    picks: [],
+    start_mode: 'auto',
+    start_id: null,
+    start_card: null
+  })),
   faq: clone(topicFaq)
 });
 
@@ -216,6 +330,11 @@ export default {
     departments: [],
     classes: [],
     siteBase: SITE_BASE,
+    searchQ: '',
+    searchItems: [],
+    searching: false,
+    pickKey: 0,
+    searchTimer: null,
     mediaUrl: SITE_MEDIA(),
     req: [(v) => !!String(v || '').trim() || 'لازم است']
   }),
@@ -223,6 +342,17 @@ export default {
   computed: {
     current() {
       return this.m.items.find((t) => t.slug === this.sel) || null;
+    },
+    pickOptions() {
+      const picked = this.current ? this.current.picks : [];
+      return this.searchItems.filter(
+        (x) => (x.type === 'course' || x.type === 'package') && !picked.some((p) => p.type === x.type && p.id === x.id)
+      );
+    },
+    packageOptions() {
+      const list = this.searchItems.filter((x) => x.type === 'package');
+      const c = this.current && this.current.start_card;
+      return c && !list.some((x) => x.id === c.id) ? [c, ...list] : list;
     },
     pageUrl() {
       return `${SITE_BASE}/path/${this.sel}?preview=1`;
@@ -235,10 +365,18 @@ export default {
         where: this.current
           ? `صفحه‌ی «${this.current.title}» در سایت؛ کارت‌های «از کجا شروع کنی؟» صفحه‌ی اصلی و فوتر به این صفحه می‌روند.`
           : 'بخش «سؤالات» پایین صفحه‌ی همه‌ی موضوع‌ها.',
-        changes: this.current ? ['عنوان، متن و عکس بالای صفحه', 'دسته‌ی دوره‌های آنلاین', 'سؤالات'] : [],
+        changes: this.current
+          ? ['عنوان، متن و عکس بالای صفحه', 'دوره‌های آنلاین (خودکار یا دستی)', '«پیشنهاد ما برای شروع»', 'سؤالات']
+          : [],
         sizes: this.current ? ['عکس عمودی ۴:۵ (۱۰۸۰×۱۳۵۰)'] : [],
         note: 'کارت‌های صفحه‌ی اصلی (عکس و ترتیب) از «صفحه‌ی اصلی ← مسیرهای فشن» می‌آیند.'
       };
+    }
+  },
+  watch: {
+    searchQ(q) {
+      clearTimeout(this.searchTimer);
+      this.searchTimer = setTimeout(() => this.search(q || ''), 300);
     }
   },
   mounted() {
@@ -263,11 +401,40 @@ export default {
     deptOf(t) {
       return t.department ? this.departments.find((d) => d.seo_title === t.department) || null : null;
     },
-    classCount(t) {
+    topicClasses(t) {
       const words = t.match || [];
       return this.classes.filter((c) =>
         c.topic ? c.topic === t.slug : words.some((w) => String(c.title || '').includes(w))
-      ).length;
+      );
+    },
+    classCount(t) {
+      return this.topicClasses(t).length;
+    },
+    showsOnSite(c) {
+      return c.published !== false && !!(c.state && c.state.can_register);
+    },
+    async search(q) {
+      this.searching = true;
+      try {
+        const { data } = await this.$axios.$get(SITE_HOME_SEARCH(), { params: { q } });
+        this.searchItems = data || [];
+      } catch (e) {}
+      this.searching = false;
+    },
+    addPick(item) {
+      if (item && !this.current.picks.some((p) => p.type === item.type && p.id === item.id)) {
+        this.current.picks.push({ ...item, published: true });
+      }
+      this.searchQ = '';
+      this.pickKey++;
+    },
+    movePick(i, d) {
+      const list = this.current.picks;
+      list.splice(i + d, 0, list.splice(i, 1)[0]);
+    },
+    setStart(item) {
+      this.current.start_card = item || null;
+      this.current.start_id = item ? item.id : null;
     },
     async fetch() {
       this.loading = true;
@@ -277,7 +444,17 @@ export default {
         this.saved = !!(data && data.saved);
         const base = defaults();
         if (v) {
-          base.items = base.items.map((d) => ({ ...d, ...((v.items || []).find((x) => x.slug === d.slug) || {}) }));
+          base.items = base.items.map((d) => {
+            const x = (v.items || []).find((y) => y.slug === d.slug) || {};
+            const { pick_cards: cards, picks, ...rest } = x;
+            return {
+              ...d,
+              ...rest,
+              picks: cards || [],
+              online_mode: x.online_mode || 'auto',
+              start_mode: x.start_mode || 'auto'
+            };
+          });
           if (Array.isArray(v.faq)) base.faq = v.faq;
         } else {
           // بار اول: دسته‌ای که قبلاً برای کارت همین موضوع در صفحه‌ی اصلی انتخاب شده
@@ -314,7 +491,11 @@ export default {
             department: t.department || null,
             match: (t.match || []).map((a) => String(a).trim()).filter(Boolean),
             faq: clean(t.faq),
-            shared_faq: !!t.shared_faq
+            shared_faq: !!t.shared_faq,
+            online_mode: t.online_mode === 'manual' ? 'manual' : 'auto',
+            picks: (t.picks || []).map((p) => ({ type: p.type, id: p.id, title: p.title || null })),
+            start_mode: t.start_mode === 'pick' && !t.start_id ? 'auto' : t.start_mode || 'auto',
+            start_id: t.start_mode === 'pick' ? t.start_id : null
           })),
           faq: clean(this.m.faq)
         };
@@ -414,6 +595,122 @@ export default {
     grid-template-columns: minmax(0, 1fr) 210px;
     gap: 16px;
     align-items: start;
+  }
+  &__seg {
+    .v-btn {
+      font-size: 12.5px;
+      letter-spacing: 0;
+    }
+  }
+  &__ph {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    overflow: hidden;
+    background: #f1eee8;
+    flex: none;
+    margin-left: 10px;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+  &__opt {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    font-size: 13px;
+    small {
+      color: $amz-mute;
+      font-size: 11px;
+    }
+  }
+  &__tg {
+    font-size: 11px;
+    border-radius: 20px;
+    padding: 1px 9px;
+    border: 1px solid $amz-stone;
+    flex: none;
+    &.package {
+      background: #111;
+      color: #fff;
+      border-color: #111;
+    }
+  }
+  &__empty {
+    margin-top: 12px;
+    border: 1px dashed $amz-stone;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: $amz-mute;
+  }
+  &__pick {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid $amz-stone;
+    border-radius: 12px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    background: #fff;
+    &.off {
+      border-style: dashed;
+      opacity: 0.7;
+      small {
+        color: #a86400;
+      }
+    }
+    .tp__ph {
+      margin-left: 0;
+    }
+  }
+  &__no {
+    width: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: $amz-mute;
+  }
+  &__pt {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    b {
+      font-size: 13px;
+    }
+    small {
+      font-size: 11.5px;
+      color: $amz-mute;
+    }
+  }
+  &__acts {
+    display: flex;
+    flex: none;
+  }
+  &__cls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid #f1eee8;
+    font-size: 13px;
+    a {
+      color: #111;
+      text-decoration: none;
+    }
+    span {
+      font-size: 11.5px;
+      flex: none;
+    }
+  }
+  &__ok {
+    color: #0f6b52;
+  }
+  &__mute {
+    color: $amz-mute;
   }
   &__classes {
     border: 1px dashed $amz-stone;
