@@ -19,7 +19,47 @@
         @input="p.price = parse($event)"
       />
 
-      <v-switch v-model="p.two_stage" class="mt-0" color="primary" dense hide-details inset label="پرداخت دومرحله‌ای" />
+      <div class="label">این مبلغ برای</div>
+      <v-radio-group v-model="p.per" class="mt-1" dense hide-details row>
+        <v-radio label="کل دوره (کارگاه، مینی‌مستر)" value="course" />
+        <v-radio label="هر ترم (دوره‌ی ترمی)" value="term" />
+      </v-radio-group>
+      <div v-if="p.per === 'term'" class="d-flex mt-3" style="gap: 10px">
+        <v-text-field
+          v-model.number="p.term_no"
+          dense
+          hint="روی سایت: «شهریه‌ی ترم اول»، «ثبت‌نام ترم اول»"
+          label="این فرم برای ترم"
+          min="1"
+          outlined
+          persistent-hint
+          type="number"
+        />
+        <v-text-field
+          v-model.number="p.term_count"
+          dense
+          hint="روی سایت: «دوره ۴ ترم است»"
+          label="دوره چند ترم است؟ (اختیاری)"
+          min="1"
+          outlined
+          persistent-hint
+          type="number"
+        />
+      </div>
+
+      <v-switch
+        v-model="p.two_stage"
+        :disabled="seat.enabled && seat.mode === 'choice'"
+        class="mt-4"
+        color="primary"
+        dense
+        hide-details
+        inset
+        label="پرداخت دومرحله‌ای"
+      />
+      <div v-if="seat.enabled && seat.mode === 'choice'" class="caption grey--text">
+        با «مخاطب انتخاب کند» در سیت، دومرحله‌ای خاموش است (رزرو با «فقط سیت» انجام می‌شود).
+      </div>
       <v-text-field
         v-if="p.two_stage"
         :value="money(p.first_amount)"
@@ -60,6 +100,7 @@
           <v-radio-group v-model="seat.mode" class="mt-1" dense hide-details>
             <v-radio label="همراه شهریه‌ی ترم اول — امروز: شهریه + سیت" value="with" />
             <v-radio label="فقط سیت (رزرو) — امروز فقط سیت؛ شهریه را کارشناس بعداً می‌گیرد" value="only" />
+            <v-radio label="مخاطب انتخاب کند — «شهریه + سیت» یا «فقط سیت» در صفحه‌ی پرداخت" value="choice" />
           </v-radio-group>
           <v-textarea
             v-model="seat.text"
@@ -146,6 +187,9 @@ export default {
   },
   created() {
     if (!this.p.seat) this.$set(this.p, 'seat', { enabled: false, amount: null, mode: 'with', text: '' });
+    if (!this.p.per) this.$set(this.p, 'per', 'course');
+    if (!this.p.term_no) this.$set(this.p, 'term_no', 1);
+    if (this.p.term_count === undefined) this.$set(this.p, 'term_count', null);
   },
   methods: {
     money(v) {

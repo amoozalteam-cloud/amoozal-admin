@@ -300,7 +300,8 @@ export default {
         payment: {
           ...payment,
           price: Number(payment.price) || 0,
-          first_amount: payment.two_stage ? Number(payment.first_amount) || 0 : 0
+          first_amount: payment.two_stage ? Number(payment.first_amount) || 0 : 0,
+          two_stage: payment.two_stage && !(payment.seat && payment.seat.enabled && payment.seat.mode === 'choice')
         },
         opens_at: opens_at || null,
         closes_at: closes_at || null

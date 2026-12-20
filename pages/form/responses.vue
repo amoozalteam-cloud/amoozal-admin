@@ -195,7 +195,9 @@
             <div v-if="selected.payment.seat" class="pay-row">
               <span
                 >هزینه‌ی سیت
-                <span class="caption">{{ selected.payment.seat.mode === 'only' ? '(فقط سیت)' : '' }}</span></span
+                <span class="caption">{{
+                  { only: '(فقط سیت)', choice: '(هنوز انتخاب نکرده)' }[selected.payment.seat.mode] || ''
+                }}</span></span
               >
               <span>+ {{ money(selected.payment.seat.amount) }}</span>
             </div>
