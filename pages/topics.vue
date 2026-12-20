@@ -394,9 +394,11 @@ export default {
     fa(n) {
       return Number(n || 0).toLocaleString('fa-IR');
     },
+    // «/images/…» = picture of the site itself; «site/…» = uploaded in the panel (API storage)
     img(p) {
       if (!p) return '';
-      return /^https?:/.test(p) ? p : SITE_BASE + p;
+      if (/^https?:/.test(p)) return p;
+      return p.startsWith('/') ? SITE_BASE + p : `${this.$baseUrl}/storage/${p}`;
     },
     deptOf(t) {
       return t.department ? this.departments.find((d) => d.seo_title === t.department) || null : null;
