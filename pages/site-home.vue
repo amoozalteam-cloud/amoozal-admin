@@ -341,6 +341,14 @@
                 </v-col>
               </v-row>
               <MediaInput v-model="p.image" :site-base="siteBase" :upload-url="mediaUrl" class="mt-2" label="عکس" />
+              <MediaInput
+                v-model="p.image_mobile"
+                :site-base="siteBase"
+                :upload-url="mediaUrl"
+                class="mt-2"
+                label="عکس موبایل (اختیاری، مربع ۱۰۸۰×۱۰۸۰)"
+              />
+              <div class="caption grey--text">اگر خالی باشد، موبایل همان عکس بالا را بریده نشان می‌دهد.</div>
             </div>
             <div class="d-flex flex-column mr-2">
               <v-btn :disabled="i === 0" icon small @click="move(m.paths, i, -1)"
@@ -352,7 +360,12 @@
               <v-btn color="error" icon small @click="m.paths.splice(i, 1)"><v-icon small>mdi-close</v-icon></v-btn>
             </div>
           </div>
-          <v-btn depressed rounded small @click="m.paths.push({ _k: nk(), title: '', image: '', department: '' })">
+          <v-btn
+            depressed
+            rounded
+            small
+            @click="m.paths.push({ _k: nk(), title: '', image: '', image_mobile: '', department: '' })"
+          >
             <v-icon small>mdi-plus</v-icon><span class="mr-1">مسیر تازه</span>
           </v-btn>
         </v-tab-item>
@@ -463,7 +476,8 @@
             </v-radio-group>
             <div v-if="teachers.mode === 'manual'" class="mt-3">
               <div class="caption grey--text mb-2">
-                به همین ترتیب نشان داده می‌شوند (تا ۱۲ نفر). صفحه‌ی اصلی در دسکتاپ ۶ نفر را نشان می‌دهد و بقیه با فلش دیده می‌شوند؛ در موبایل با کشیدن.
+                به همین ترتیب نشان داده می‌شوند (تا ۱۲ نفر). صفحه‌ی اصلی در دسکتاپ ۶ نفر را نشان می‌دهد و بقیه با فلش
+                دیده می‌شوند؛ در موبایل با کشیدن.
               </div>
               <TeacherPicker v-model="teachers.list" />
             </div>
@@ -660,6 +674,7 @@ export default {
             _k: nk(),
             title: p.title,
             image: p.image || '',
+            image_mobile: p.image_mobile || '',
             department: p.department || ''
           })),
           mini_master: { ...d.mini_master, ...(h.mini_master || {}) },
@@ -732,7 +747,9 @@ export default {
               : { mode: h.card.mode }
         },
         stats: this.m.stats.filter((s) => s.value && s.label),
-        paths: this.m.paths.filter((p) => p.title).map(({ _k, ...p }) => ({ ...p, department: p.department || null })),
+        paths: this.m.paths
+          .filter((p) => p.title)
+          .map(({ _k, ...p }) => ({ ...p, image_mobile: p.image_mobile || null, department: p.department || null })),
         mini_master: this.m.mini_master,
         consult: this.m.consult,
         sections: this.sections,
