@@ -70,6 +70,18 @@
               outlined
               placeholder="عنوان (مثلاً: تجربه‌ی کارگاه کمد استایلینگ)"
             />
+            <v-textarea
+              v-model="v.desc"
+              auto-grow
+              class="mt-2"
+              counter="300"
+              dense
+              hide-details="auto"
+              maxlength="300"
+              outlined
+              placeholder="توضیح کوتاه (اختیاری): این ویدیو درباره‌ی چیست؟ اگر پر شود زیر ویدیو در صفحه‌ی اصلی نشان داده می‌شود"
+              rows="1"
+            />
             <v-text-field
               v-model="v.video"
               class="mt-2 latin"
@@ -89,7 +101,7 @@
           </div>
         </div>
         <div class="d-flex align-center mt-2">
-          <v-btn depressed rounded small @click="model.videos.push({ title: '', video: '', poster: '' })">
+          <v-btn depressed rounded small @click="model.videos.push({ title: '', desc: '', video: '', poster: '' })">
             <v-icon small>mdi-link-plus</v-icon><span class="mr-1">افزودن لینک ویدیو</span>
           </v-btn>
           <input ref="file" accept="video/mp4,video/webm,video/quicktime" hidden type="file" @change="upload" />
@@ -181,7 +193,7 @@ export default {
       this.uploading = true;
       try {
         const { data } = await this.$axios.$post(IN_PERSON_MEDIA(), fd);
-        this.model.videos.push({ title: '', video: data.path, poster: '', video_url: data.url });
+        this.model.videos.push({ title: '', desc: '', video: data.path, poster: '', video_url: data.url });
       } catch (err) {
         this.errorHandler(err);
       }
@@ -191,7 +203,12 @@ export default {
     async save() {
       const videos = this.model.videos
         .filter((v) => (v.video || '').trim())
-        .map((v) => ({ title: v.title || null, video: v.video.trim(), poster: v.poster || null }));
+        .map((v) => ({
+          title: v.title || null,
+          desc: (v.desc || '').trim() || null,
+          video: v.video.trim(),
+          poster: v.poster || null
+        }));
       this.saving = true;
       try {
         const banners = this.model.banners
