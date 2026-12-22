@@ -467,6 +467,12 @@
               </div>
             </section>
           </v-tab-item>
+
+          <!-- ۶. کلاس آنلاین دانشجوها (ضبط جلسه‌ها، لینک آنلاین، فایل، لیست دستی دانشجوها) -->
+          <v-tab-item>
+            <CohortPanel v-if="model.id" :class-id="model.id" />
+            <section v-else class="cw__card mb-4">اول کلاس را ذخیره کنید.</section>
+          </v-tab-item>
         </v-tabs-items>
       </div>
 
@@ -567,6 +573,7 @@ import FormPicker from '~/components/in-person/FormPicker';
 import LocationsDialog from '~/components/in-person/LocationsDialog';
 import TeacherPicker from '~/components/in-person/TeacherPicker';
 import GuidePanel from '~/components/panel/GuidePanel';
+import CohortPanel from '~/components/in-person/CohortPanel';
 
 const TAB_KEYS = ['info', 'register', 'content', 'media', 'seo'];
 // راهنمای کنار هر تب (کدام بخش سایت)
@@ -593,6 +600,7 @@ const TAB_GUIDE = {
 
 export default {
   components: {
+    CohortPanel,
     datePicker,
     MediaInput,
     ListEditor,
@@ -644,7 +652,8 @@ export default {
         { key: 'register', title: 'ثبت‌نام و فرم', dot: !m.form_id && !m.register_url },
         { key: 'content', title: 'محتوای صفحه' },
         { key: 'media', title: 'عکس‌ها و ویدیوها', dot: !m.card_image },
-        { key: 'seo', title: 'سئو' }
+        { key: 'seo', title: 'سئو' },
+        { key: 'cohort', title: 'کلاس آنلاین دانشجوها' }
       ];
     },
     monthItems() {
