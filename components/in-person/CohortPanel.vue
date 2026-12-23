@@ -51,6 +51,14 @@
         label="نمایش شماره‌ی موبایل دانشجو روی ویدیوها (واترمارک)"
         @change="saveSettings"
       />
+      <div class="mt-4" style="max-width: 420px">
+        <MediaInput
+          :value="settings.hero_image || ''"
+          :preview-url="settings.hero_image_url || ''"
+          label="عکس نوار مشکی بالای صفحه‌ی کلاس در پنل دانشجو (اختیاری؛ افقی، حدود ۱۹۲۰×۶۰۰)"
+          @input="setHero"
+        />
+      </div>
       <div class="d-flex align-center mt-3">
         <span class="co__lock"><v-icon small>mdi-lock-outline</v-icon> پروژه‌ی تیمی: فعلاً قفل (بعداً باز می‌شود)</span>
         <v-spacer />
@@ -240,15 +248,16 @@ function tehranStamp(iso) {
 import datePicker from 'vue-persian-datetime-picker';
 import moment from 'moment-jalaali';
 import { IN_PERSON_COHORT, VIDEO_UPLOAD } from '~/api';
+import MediaInput from './MediaInput';
 
 const FA = (s) => String(s).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 
 export default {
-  components: { datePicker },
+  components: { datePicker, MediaInput },
   props: { classId: { type: [Number, String], required: true } },
   data() {
     return {
-      settings: { enabled: false, access_until: null, label: '', support_url: '', watermark: false },
+      settings: { enabled: false, access_until: null, label: '', support_url: '', watermark: false, hero_image: null, hero_image_url: null },
       lessons: [],
       members: [],
       mobiles: '',
@@ -311,6 +320,11 @@ export default {
     async saveSettings() {
       const d = await this.call(() => this.$axios.$put(this.url('settings'), this.settings), 'settings');
       if (d) this.$toast.success(this.settings.enabled ? 'ذخیره شد؛ کلاس برای اعضا روشن است.' : 'ذخیره شد (خاموش).');
+    },
+    setHero(path) {
+      this.settings.hero_image = path || null;
+      this.settings.hero_image_url = null;
+      this.saveSettings();
     },
     importSessions() {
       return this.call(() => this.$axios.$post(this.url('import-sessions')));
