@@ -10,7 +10,7 @@
             کسانی که پایین دستی اضافه می‌کنید آن را می‌بینند.
           </p>
         </div>
-        <v-switch v-model="settings.enabled" class="mt-0" color="black" hide-details inset label="برای دانشجوها روشن" />
+        <v-switch v-model="settings.enabled" :loading="busy.settings" class="mt-0" color="black" hide-details inset label="برای دانشجوها روشن" @change="saveSettings" />
       </div>
       <v-row class="mt-2" dense>
         <v-col cols="12" md="4">
