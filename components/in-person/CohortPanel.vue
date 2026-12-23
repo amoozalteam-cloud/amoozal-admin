@@ -92,6 +92,7 @@
             {{ when(l) }}<template v-if="l.location"> · {{ l.location }}</template>
             <template v-if="l.online_url"> · <span class="latin">{{ short(l.online_url) }}</span></template>
           </div>
+          <div v-if="peopleLine(l)" class="co__sub">{{ peopleLine(l) }}</div>
           <div class="co__row">
             <!-- ضبط‌ها: چند ویدیو برای هر جلسه -->
             <div v-if="l.parts && l.parts.length" class="co__parts">
@@ -224,6 +225,31 @@
           outlined
           persistent-hint
         />
+        <!-- مدرس و اعضای پنل این جلسه از لیست «مدرس‌ها» (طرح session-people-v1) -->
+        <v-autocomplete
+          v-for="g in PEOPLE"
+          :key="g.key"
+          v-model="form.people[g.key]"
+          :items="teachers"
+          :label="g.label"
+          :loading="teachersLoading"
+          chips
+          class="mt-3"
+          deletable-chips
+          dense
+          hide-details="auto"
+          item-text="name"
+          item-value="id"
+          multiple
+          no-data-text="مدرسی پیدا نشد؛ اول در «مدرس‌ها» اضافه کنید"
+          outlined
+          small-chips
+        >
+          <template #item="{ item }">
+            <span class="co__av"><img v-if="item.photo_url" :src="item.photo_url" alt="" /></span>
+            <span>{{ item.name }}<small v-if="item.role" class="grey--text"> · {{ item.role }}</small></span>
+          </template>
+        </v-autocomplete>
         <v-textarea v-model="form.description" auto-grow class="mt-3" dense label="توضیح (اختیاری)" outlined rows="2" />
         <v-switch v-model="form.published" class="mt-0" color="black" dense hide-details inset label="نمایش به دانشجوها" />
         <div class="d-flex mt-5">
@@ -247,7 +273,7 @@ function tehranStamp(iso) {
 }
 import datePicker from 'vue-persian-datetime-picker';
 import moment from 'moment-jalaali';
-import { IN_PERSON_COHORT, VIDEO_UPLOAD } from '~/api';
+import { IN_PERSON_COHORT, TEACHER, VIDEO_UPLOAD } from '~/api';
 import MediaInput from './MediaInput';
 
 const FA = (s) => String(s).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -267,7 +293,13 @@ export default {
       form: {},
       queue: {},
       busy: { settings: false, lesson: false, members: false, file: null },
-      timer: null
+      timer: null,
+      teachers: [],
+      teachersLoading: false,
+      PEOPLE: [
+        { key: 'teachers', label: 'مدرس این جلسه' },
+        { key: 'panel', label: 'اعضای پنل این جلسه (اختیاری)' }
+      ]
     };
   },
   computed: {
@@ -340,10 +372,30 @@ export default {
             location: l.location,
             online_url: l.online_url,
             description: l.description,
-            published: l.published
+            published: l.published,
+            people: { teachers: [...((l.people || {}).teachers || [])], panel: [...((l.people || {}).panel || [])] }
           }
-        : { title: '', kind: 'online', starts_at: null, minutes: 90, location: '', online_url: '', description: '', published: true };
+        : { title: '', kind: 'online', starts_at: null, minutes: 90, location: '', online_url: '', description: '', published: true, people: { teachers: [], panel: [] } };
       this.dlg = true;
+      this.loadTeachers();
+    },
+    async loadTeachers() {
+      if (this.teachers.length || this.teachersLoading) return;
+      this.teachersLoading = true;
+      try {
+        const { data } = await this.$axios.$get(TEACHER().replace(/teacher\/$/, 'teacher-directory'));
+        this.teachers = (data || []).map((t) => ({ id: t.id, name: t.name, role: t.role, photo_url: t.photo_url }));
+      } catch (e) {
+        this.$toast && this.$toast.error('لیست مدرس‌ها بار نشد');
+      } finally {
+        this.teachersLoading = false;
+      }
+    },
+    peopleLine(l) {
+      const c = l.people_cards || {};
+      const t = (c.teachers || []).map((x) => x.name).join('، ');
+      const p = (c.panel || []).length;
+      return [t && 'مدرس: ' + t, p && 'اعضای پنل: ' + this.fa(p) + ' نفر'].filter(Boolean).join(' · ');
     },
     async saveLesson() {
       const { id, ...body } = this.form;
@@ -551,6 +603,14 @@ export default {
   border-radius: 10px;
   padding: 1px 8px;
   margin-right: 6px;
+}
+.co__av {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-left: 8px;
+  background: #eee;
 }
 .co__sub {
   font-size: 12px;
