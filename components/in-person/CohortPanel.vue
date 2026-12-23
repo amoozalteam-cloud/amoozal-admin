@@ -17,12 +17,24 @@
           <v-text-field v-model="settings.label" dense hide-details="auto" label="برچسب گروه (مثلاً گروه پاییز ۱۴۰۵)" outlined />
         </v-col>
         <v-col cols="12" md="4">
+          <v-text-field
+            :value="untilText"
+            class="co-until"
+            clearable
+            dense
+            hide-details="auto"
+            label="پایان دسترسی به ضبط‌ها (خالی = بدون پایان)"
+            outlined
+            prepend-inner-icon="mdi-calendar"
+            readonly
+            @click:clear="settings.access_until = null"
+          />
           <date-picker
             v-model="settings.access_until"
-            clearable
-            display-format="jYYYY/jMM/jDD"
+            color="#3AD4A7"
+            custom-input=".co-until input"
             format="YYYY-MM-DD"
-            label="پایان دسترسی به ضبط‌ها (خالی = بدون پایان)"
+            auto-submit
           />
         </v-col>
         <v-col cols="12" md="4">
@@ -117,7 +129,7 @@
           ><template v-if="result.invalid.length"> · نامعتبر: {{ result.invalid.join('، ') }}</template>
         </span>
         <v-spacer />
-        <v-btn :disabled="!mobiles.trim()" :loading="busy.members" color="black" dark depressed rounded small @click="addMembers">
+        <v-btn :dark="!!mobiles.trim()" :disabled="!mobiles.trim()" :loading="busy.members" color="black" depressed rounded small @click="addMembers">
           افزودن به کلاس
         </v-btn>
       </div>
@@ -203,6 +215,7 @@ function tehranStamp(iso) {
   return `${p.year}-${p.month}-${p.day} ${p.hour === '24' ? '00' : p.hour}:${p.minute}`;
 }
 import datePicker from 'vue-persian-datetime-picker';
+import moment from 'moment-jalaali';
 import { IN_PERSON_COHORT, VIDEO_UPLOAD } from '~/api';
 
 const FA = (s) => String(s).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -226,6 +239,10 @@ export default {
     };
   },
   computed: {
+    untilText() {
+      const d = this.settings && this.settings.access_until;
+      return d ? moment(d, 'YYYY-MM-DD').format('jYYYY/jMM/jDD') : '';
+    },
     shownMembers() {
       const q = (this.q || '').trim();
       if (!q) return this.members;
