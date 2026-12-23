@@ -75,23 +75,36 @@
             <template v-if="l.online_url"> · <span class="latin">{{ short(l.online_url) }}</span></template>
           </div>
           <div class="co__row">
-            <!-- ضبط -->
+            <!-- ضبط‌ها: چند ویدیو برای هر جلسه -->
+            <div v-if="l.parts && l.parts.length" class="co__parts">
+              <div v-for="(p, pi) in l.parts" :key="p.video_id" class="co__part">
+                <span class="co__pord">
+                  <v-icon :disabled="pi === 0" small @click="movePart(l, pi, -1)">mdi-chevron-up</v-icon>
+                  <v-icon :disabled="pi === l.parts.length - 1" small @click="movePart(l, pi, 1)">mdi-chevron-down</v-icon>
+                </span>
+                <span class="co__pname">
+                  {{ p.title || 'بخش ' + fa(pi + 1) }}
+                  <v-icon class="co__x" small @click="renamePart(l, pi)">mdi-pencil-outline</v-icon>
+                </span>
+                <span v-if="p.video.state === 'ready'" class="co__st ok">
+                  <v-icon color="green darken-2" small>mdi-check-circle</v-icon> آماده و قفل‌دار ({{ dur(p.video.duration) }})
+                </span>
+                <span v-else-if="p.video.state === 'processing'" class="co__st">
+                  <v-progress-circular class="ml-1" color="grey" indeterminate size="12" width="2" /> در حال ساخت
+                  {{ p.video.upload && p.video.upload.progress ? p.video.upload.progress + '٪' : '' }}
+                </span>
+                <span v-else-if="p.video.state === 'failed'" class="co__st red--text">ساخت خطا داد — حذف و دوباره آپلود کنید</span>
+                <v-icon class="co__x" small @click="removePart(l, pi)">mdi-close</v-icon>
+              </div>
+            </div>
             <span v-if="queue[l.id]" class="co__st">
               در حال آپلود {{ pct(queue[l.id]) }}٪
               <v-progress-linear :value="pct(queue[l.id])" class="co__bar" color="black" height="4" />
             </span>
-            <span v-else-if="l.video.state === 'ready'" class="co__st ok">
-              <v-icon color="green darken-2" small>mdi-check-circle</v-icon> ضبط آماده و قفل‌دار ({{ dur(l.video.duration) }})
-            </span>
-            <span v-else-if="l.video.state === 'processing'" class="co__st">
-              <v-progress-circular class="ml-1" color="grey" indeterminate size="12" width="2" /> ضبط در حال آماده‌سازی
-              {{ l.video.upload && l.video.upload.progress ? l.video.upload.progress + '٪' : '' }}
-            </span>
-            <span v-else-if="l.video.state === 'failed'" class="co__st red--text">ساخت ضبط خطا داد — دوباره آپلود کنید</span>
-            <label v-if="!queue[l.id]" class="co__btn">
+            <label v-else class="co__btn">
               <input accept="video/*" hidden type="file" @change="pickVideo(l, $event)" />
               <v-icon small>mdi-video-plus-outline</v-icon>
-              {{ l.video.state === 'none' ? 'آپلود ضبط' : 'ضبط دیگر' }}
+              {{ l.parts && l.parts.length ? 'ویدیوی دیگر' : 'آپلود ضبط' }}
             </label>
             <!-- فایل‌ها -->
             <span v-for="f in l.files" :key="f.name + f.size" class="co__file">
@@ -156,7 +169,7 @@
           <td>{{ i + 1 }}</td>
           <td>{{ m.name || '—' }}</td>
           <td class="latin">{{ m.mobile }}</td>
-          <td>{{ m.watched }} از {{ lessons.filter((x) => x.video_id).length }}</td>
+          <td>{{ m.watched }} از {{ lessons.reduce((n, x) => n + (x.parts || []).length, 0) }}</td>
           <td><v-btn icon small @click="removeMember(m)"><v-icon small>mdi-account-remove-outline</v-icon></v-btn></td>
         </tr>
       </table>
@@ -265,7 +278,7 @@ export default {
       this.lessons = d.lessons || [];
       this.members = d.members || [];
       clearTimeout(this.timer);
-      if (this.lessons.some((l) => l.video.state === 'processing')) {
+      if (this.lessons.some((l) => (l.parts || []).some((p) => p.video.state === 'processing'))) {
         this.timer = setTimeout(() => this.load(), 20000);
       }
     },
@@ -367,8 +380,9 @@ export default {
           target_type: 'cohort',
           target_id: Number(this.classId)
         });
-        if (up.video_id && up.video_id !== l.video_id) {
-          await this.$axios.$patch(this.url(`lesson/${l.id}`), { video_id: up.video_id });
+        const parts = this.partsOf(l);
+        if (up.video_id && !parts.some((p) => p.video_id === up.video_id)) {
+          await this.$axios.$patch(this.url(`lesson/${l.id}`), { parts: [...parts, { video_id: up.video_id, title: null }] });
         }
         q.sent = up.received;
         let chunk = up.chunk_size || 4 * 1048576;
@@ -404,6 +418,37 @@ export default {
         this.$toast.error(m || 'آپلود قطع شد؛ همان فایل را دوباره انتخاب کنید تا از همان‌جا ادامه دهد.');
       }
       await this.load();
+    },
+
+    // ---------- بخش‌های ضبط ----------
+    partsOf(l) {
+      return (l.parts || []).map((p) => ({ video_id: p.video_id, title: p.title || null }));
+    },
+    saveParts(l, parts) {
+      return this.call(() => this.$axios.$patch(this.url(`lesson/${l.id}`), { parts }));
+    },
+    movePart(l, i, d) {
+      const parts = this.partsOf(l);
+      const j = i + d;
+      if (j < 0 || j >= parts.length) return;
+      [parts[i], parts[j]] = [parts[j], parts[i]];
+      this.saveParts(l, parts);
+    },
+    renamePart(l, i) {
+      const parts = this.partsOf(l);
+      const t = window.prompt('اسم این بخش (خالی = «بخش ' + this.fa(i + 1) + '»)', parts[i].title || '');
+      if (t === null) return;
+      parts[i].title = t.trim() || null;
+      this.saveParts(l, parts);
+    },
+    removePart(l, i) {
+      if (!window.confirm('این ویدیو از جلسه برداشته شود؟')) return;
+      const parts = this.partsOf(l);
+      parts.splice(i, 1);
+      this.saveParts(l, parts);
+    },
+    fa(n) {
+      return String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
     },
 
     // ---------- نمایش ----------
@@ -508,6 +553,27 @@ export default {
   width: 140px;
 }
 .co__btn,
+.co__parts {
+  width: 100%;
+  margin: 4px 0 6px;
+}
+.co__part {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.co__pord {
+  display: inline-flex;
+}
+.co__pname {
+  flex: 1;
+  min-width: 0;
+}
 .co__file {
   font-size: 12px;
   border: 1px solid #ddd;
