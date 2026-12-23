@@ -202,6 +202,22 @@
       </section>
     </div>
 
+    <!-- واترمارک -->
+    <section class="cw__card">
+      <v-switch
+        v-model="cur.watermark"
+        :loading="wmBusy"
+        class="mt-0"
+        color="black"
+        dense
+        hide-details
+        inset
+        label="نمایش شماره‌ی موبایل دانشجو روی ویدیوهای این دوره (واترمارک)"
+        @change="saveWatermark"
+      />
+      <small class="cc__wmhint">کم‌رنگ روی ویدیو، هر چند ثانیه جای تازه؛ جلوی پخش دوباره‌ی ضبط صفحه را می‌گیرد.</small>
+    </section>
+
     <!-- ویدیوی معرفی -->
     <section class="cw__card cc__intro">
       <div class="cw__ch">
@@ -334,7 +350,8 @@ export default {
   props: { courseId: { type: [String, Number], required: true } },
   data: () => ({
     TYPE_FA,
-    cur: { seasons: [], tray: [], intro: { uuid: null, upload: null }, format: 'mp4' },
+    cur: { seasons: [], tray: [], intro: { uuid: null, upload: null }, format: 'mp4', watermark: false },
+    wmBusy: false,
     loading: false,
     allTray: false,
     queue: [],
@@ -571,6 +588,17 @@ export default {
           }
           q.sent = up.received;
         }
+      }
+    },
+    async saveWatermark(on) {
+      this.wmBusy = true;
+      try {
+        await this.$axios.$put(COURSE_CURRICULUM(this.courseId).replace('/curriculum', '/watermark'), { on });
+        this.$toast.success(on ? 'واترمارک روشن شد.' : 'واترمارک خاموش شد.');
+      } catch (e) {
+        this.cur.watermark = !on;
+      } finally {
+        this.wmBusy = false;
       }
     },
     async retry(u) {
@@ -1096,5 +1124,10 @@ export default {
     min-width: 220px;
     outline: none;
   }
+}
+.cc__wmhint {
+  display: block;
+  color: #8a8a8a;
+  margin-top: 4px;
 }
 </style>

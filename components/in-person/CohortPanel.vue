@@ -41,6 +41,16 @@
           <v-text-field v-model="settings.support_url" dense hide-details="auto" label="لینک گروه پشتیبانی (تلگرام)" outlined />
         </v-col>
       </v-row>
+      <v-switch
+        v-model="settings.watermark"
+        class="mt-3"
+        color="black"
+        dense
+        hide-details
+        inset
+        label="نمایش شماره‌ی موبایل دانشجو روی ویدیوها (واترمارک)"
+        @change="saveSettings"
+      />
       <div class="d-flex align-center mt-3">
         <span class="co__lock"><v-icon small>mdi-lock-outline</v-icon> پروژه‌ی تیمی: فعلاً قفل (بعداً باز می‌شود)</span>
         <v-spacer />
@@ -238,7 +248,7 @@ export default {
   props: { classId: { type: [Number, String], required: true } },
   data() {
     return {
-      settings: { enabled: false, access_until: null, label: '', support_url: '' },
+      settings: { enabled: false, access_until: null, label: '', support_url: '', watermark: false },
       lessons: [],
       members: [],
       mobiles: '',
