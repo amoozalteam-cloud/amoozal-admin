@@ -227,7 +227,7 @@
         />
         <!-- مدرس و اعضای پنل این جلسه از لیست «مدرس‌ها» (طرح session-people-v1) -->
         <v-autocomplete
-          v-for="g in PEOPLE"
+          v-for="g in form.people ? PEOPLE : []"
           :key="g.key"
           v-model="form.people[g.key]"
           :items="teachers"
@@ -290,7 +290,7 @@ export default {
       result: null,
       q: '',
       dlg: false,
-      form: {},
+      form: { people: { teachers: [], panel: [] } },
       queue: {},
       busy: { settings: false, lesson: false, members: false, file: null },
       timer: null,
